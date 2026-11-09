@@ -842,5 +842,8 @@ msgstr "Annuler la dernière action"
 msgid "Redo the last action"
 msgstr "Rétablir la dernière action"
 
-msgid "Current value :"
+msgid "Current value:"
 msgstr "Valeur actuelle :"
+
+msgid "Comment: %comment%"
+msgstr "Commentaire : %comment%"

@@ -4,36 +4,58 @@ namespace App\Tests\Service;
 
 use App\Entity\Absence;
 use App\Service\AbsenceReasonLabel;
+use App\Repository\ConfigRepository;
+use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\TestCase;
 
 class AbsenceReasonLabelTest extends TestCase
 {
+    private const NO_COMMENT = ['reasons' => ''];
+
+    private const DEFAULTS = [
+        'Absences-ShowReasonDetails' => '0',
+        'Absences-CommentReasons' => '',
+        'Absences-CommentDisplay' => 'append',
+        'Absences-CommentMaxLength' => '30',
+        'Absences-CommentViews' => '["calendar","planning","attendees"]',
+    ];
+
     private AbsenceReasonLabel $service;
-    private mixed $previousParameter;
 
     protected function setUp(): void
     {
-        $this->service = new AbsenceReasonLabel();
-        $this->previousParameter = $GLOBALS['config']['Absences-ShowReasonDetails'] ?? null;
+        $this->service = $this->setParams([]);
     }
 
-    protected function tearDown(): void
+    /**
+     * Service reading the given parameters (default values otherwise) through stubs of the entity manager and ConfigRepository:
+     * unit tests, no database. Reading the real configuration is covered by CalendarControllerTest.
+     *
+     * @param array<string, string> $params
+     */
+    private function setParams(array $params): AbsenceReasonLabel
     {
-        $GLOBALS['config']['Absences-ShowReasonDetails'] = $this->previousParameter;
+        $repository = $this->createStub(ConfigRepository::class);
+        $repository->method('getAll')->willReturn(array_merge(self::DEFAULTS, $params));
+        $entityManager = $this->createStub(EntityManagerInterface::class);
+        $entityManager->method('getRepository')->willReturn($repository);
+
+        return new AbsenceReasonLabel($entityManager);
     }
 
     public function testDetailsHiddenByDefault(): void
     {
-        $label = $this->service->format(['motif' => 'Autre', 'motif_autre' => 'Atelier jeunesse'], false);
+        $label = $this->service->format(['motif' => 'Autre', 'motif_autre' => 'Atelier jeunesse'], false, null, self::NO_COMMENT);
 
-        $this->assertSame(['label' => 'Autre', 'full' => 'Autre', 'truncated' => false], $label);
+        $this->assertSame(['label' => 'Autre', 'full' => 'Autre', 'truncated' => false], $this->reason($label));
+        $this->assertNull($label['comment']);
     }
 
     public function testDetailsDisplayed(): void
     {
-        $label = $this->service->format(['motif' => 'Autre', 'motif_autre' => 'Atelier jeunesse'], true);
+        $label = $this->service->format(['motif' => 'Autre', 'motif_autre' => 'Atelier jeunesse'], true, null, self::NO_COMMENT);
 
-        $this->assertSame(['label' => 'Atelier jeunesse', 'full' => 'Atelier jeunesse', 'truncated' => false], $label);
+        $this->assertSame(['label' => 'Atelier jeunesse', 'full' => 'Atelier jeunesse', 'truncated' => false], $this->reason($label));
     }
 
     public function testReasonWithoutDetails(): void
@@ -77,10 +99,145 @@ class AbsenceReasonLabelTest extends TestCase
     {
         $absence = ['motif' => 'Autre', 'motif_autre' => 'Atelier jeunesse'];
 
-        $GLOBALS['config']['Absences-ShowReasonDetails'] = 0;
-        $this->assertSame('Autre', $this->service->format($absence)['label']);
+        $service = $this->setParams(['Absences-ShowReasonDetails' => '0']);
+        $this->assertSame('Autre', $service->format($absence)['label']);
 
-        $GLOBALS['config']['Absences-ShowReasonDetails'] = 1;
-        $this->assertSame('Atelier jeunesse', $this->service->format($absence)['label']);
+        $service = $this->setParams(['Absences-ShowReasonDetails' => '1']);
+        $this->assertSame('Atelier jeunesse', $service->format($absence)['label']);
+    }
+
+    // MT52381: comments
+
+    public function testParseReasons(): void
+    {
+        $this->assertSame(['réunion', 'formation', 'autre'], AbsenceReasonLabel::parseReasons(' Réunion ; formation;;AUTRE ; réunion'));
+        $this->assertSame(['réunion', 'formation'], AbsenceReasonLabel::parseReasons("Réunion<br/>Formation"), 'line breaks of the textarea');
+        $this->assertSame(['[all]'], AbsenceReasonLabel::parseReasons('[All]'));
+        $this->assertSame([], AbsenceReasonLabel::parseReasons('  '));
+    }
+
+    public function testNoCommentByDefault(): void
+    {
+        $label = $this->service->format(['motif' => 'Réunion', 'commentaires' => 'COPIL'], false, null, self::NO_COMMENT);
+
+        $this->assertNull($label['comment']);
+    }
+
+    public function testCommentForListedReason(): void
+    {
+        $settings = ['reasons' => 'réunion;Formation'];
+
+        $label = $this->service->format(['motif' => 'Réunion', 'commentaires' => 'COPIL'], false, null, $settings);
+        $this->assertSame(['label' => 'COPIL', 'full' => 'COPIL', 'truncated' => false], $label['comment'], 'case-insensitive');
+        $this->assertSame('Réunion', $label['label'], 'the reason is unchanged');
+        $this->assertSame('append', $label['display'], 'default display');
+
+        $label = $this->service->format(['motif' => 'Congé payé', 'commentaires' => 'Vacances'], false, null, $settings);
+        $this->assertNull($label['comment'], 'reason not listed');
+    }
+
+    public function testCommentForAllReasons(): void
+    {
+        $label = $this->service->format(['motif' => 'Congé payé', 'commentaires' => 'Matin'], false, null, ['reasons' => '[All]']);
+
+        $this->assertSame('Matin', $label['comment']['label']);
+    }
+
+    public function testEmptyComment(): void
+    {
+        foreach (['', '   ', '<br/>', null] as $comment) {
+            $label = $this->service->format(['motif' => 'Réunion', 'commentaires' => $comment], false, null, ['reasons' => '[All]']);
+            $this->assertNull($label['comment'], var_export($comment, true));
+        }
+    }
+
+    public function testCommentFirstLineAndTruncation(): void
+    {
+        $settings = ['reasons' => '[All]', 'maxLength' => 10];
+
+        $label = $this->service->format(['motif' => 'Autre', 'commentaires' => "Atelier jeunesse<br/>\nAnimation au bassin Nord"], false, null, $settings);
+        $this->assertSame('Atelier je…', $label['comment']['label'], 'first line, truncated to 10 characters');
+        $this->assertSame('Atelier jeunesse Animation au bassin Nord', $label['comment']['full'], 'full comment on one line');
+        $this->assertTrue($label['comment']['truncated']);
+
+        $label = $this->service->format(['motif' => 'Autre', 'commentaires' => "COPIL\nOrdre du jour"], false, null, $settings);
+        $this->assertSame('COPIL …', $label['comment']['label'], 'short first line followed by other lines');
+        $this->assertTrue($label['comment']['truncated']);
+
+        $label = $this->service->format(['motif' => 'Autre', 'commentaires' => 'Réunion <2h'], false, null, ['reasons' => '[All]']);
+        $this->assertSame('Réunion <2h', $label['comment']['label'], 'text kept as typed (escaped when displayed)');
+    }
+
+    public function testCommentViews(): void
+    {
+        $settings = ['reasons' => '[All]', 'views' => ['calendar']];
+        $absence = ['motif' => 'Réunion', 'commentaires' => 'COPIL'];
+
+        $this->assertNotNull($this->service->format($absence, false, AbsenceReasonLabel::VIEW_CALENDAR, $settings)['comment']);
+        $this->assertNull($this->service->format($absence, false, AbsenceReasonLabel::VIEW_PLANNING, $settings)['comment']);
+        $this->assertNull($this->service->format($absence, false, AbsenceReasonLabel::VIEW_ATTENDEES, $settings)['comment']);
+        $this->assertNull($this->service->format($absence, false, AbsenceReasonLabel::VIEW_CALENDAR, ['reasons' => '[All]', 'views' => []])['comment'], 'no screen checked');
+    }
+
+    public function testCommentWithReasonDetails(): void
+    {
+        // The comment rule uses the reason ("Autre"), the label uses the reason details
+        $label = $this->service->format(['motif' => 'Autre', 'motif_autre' => 'Atelier', 'commentaires' => 'Bassin Nord'], true, null, ['reasons' => 'Autre']);
+
+        $this->assertSame('Atelier', $label['label']);
+        $this->assertSame('Bassin Nord', $label['comment']['label']);
+    }
+
+    public function testSettingsFromConfiguration(): void
+    {
+        $service = $this->setParams([
+            'Absences-CommentReasons' => 'Réunion',
+            'Absences-CommentDisplay' => 'icon',
+            'Absences-CommentMaxLength' => '12',
+            'Absences-CommentViews' => '["planning"]',
+        ]);
+
+        $this->assertSame(
+            ['reasons' => 'Réunion', 'display' => 'icon', 'maxLength' => 12, 'views' => ['planning']],
+            $service->commentSettings()
+        );
+
+        $service = $this->setParams([
+            'Absences-CommentDisplay' => 'unknown',
+            'Absences-CommentMaxLength' => '0',
+            'Absences-CommentViews' => '',
+        ]);
+        $settings = $service->commentSettings();
+
+        $this->assertSame('append', $settings['display'], 'invalid display: default');
+        $this->assertSame(30, $settings['maxLength'], 'invalid length: default');
+        $this->assertSame(AbsenceReasonLabel::VIEWS, $settings['views'], 'invalid value: all the screens');
+    }
+
+    public function testConfigurationIsLoadedOnce(): void
+    {
+        $repository = $this->createMock(ConfigRepository::class);
+        $repository->expects($this->once())
+            ->method('getAll')
+            ->willReturn(array_merge(self::DEFAULTS, ['Absences-CommentReasons' => '[All]']));
+
+        $entityManager = $this->createStub(EntityManagerInterface::class);
+        $entityManager->method('getRepository')->willReturn($repository);
+
+        $service = new AbsenceReasonLabel($entityManager);
+
+        for ($i = 0; $i < 50; $i++) {
+            $service->format(['motif' => 'Réunion', 'commentaires' => 'COPIL'], null, AbsenceReasonLabel::VIEW_PLANNING);
+        }
+    }
+
+    /**
+     * @param array<string, mixed> $label
+     *
+     * @return array{label: string, full: string, truncated: bool}
+     */
+    private function reason(array $label): array
+    {
+        return ['label' => $label['label'], 'full' => $label['full'], 'truncated' => $label['truncated']];
     }
 }
