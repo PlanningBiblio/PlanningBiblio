@@ -327,9 +327,8 @@ class CJICS
 
             // Ignore dates referenced in the RECURRENCE-ID attribute of other events that have the same UID
             if (!isset($elem['RECURRENCE-ID']) and array_key_exists($elem['UID'], $events_with_recurrence_id)) {
-	        foreach ($events_with_recurrence_id[$elem['UID']]['DATES'] as $date) {
-                    $d = date("Ymd\THis", strtotime($date));
-                    if ($d == $elem['DTSTART_tz']) {
+                foreach ($events_with_recurrence_id[$elem['UID']]['DATES'] as $date) {
+                    if ($elem['DTSTART_array'][2] == strtotime($date)) {
                         continue 2;
                     }
                 }
@@ -341,8 +340,7 @@ class CJICS
                 $exdate_array = explode(",", $exdate1);
                 if ($exdate_array and !empty($exdate_array)) {
                     foreach ($exdate_array as $exdate) {
-                        $exdate = date("Ymd\THis", strtotime($exdate));
-                        if ($exdate == $elem['DTSTART_tz']) {
+                        if ($elem['DTSTART_array'][2] == strtotime($exdate)) {
                             continue 2;
                         }
                     }
@@ -472,18 +470,42 @@ class CJICS
                 $lastmodified = date("Y-m-d H:i:s", strtotime($elem['LAST-MODIFIED']));
                 $demande= array_key_exists("CREATED", $elem) ? date("Y-m-d H:i:s", strtotime($elem['CREATED'])) : $lastmodified;
 
-                $debut = date("Y-m-d H:i:s", strtotime($elem["DTSTART_tz"]));
+                $debut = date('Y-m-d H:i:s', $elem['DTSTART_array'][2]);
                 $id_origin = 0;
 
-                // Si pas de date de fin, la fin est égale au début
-                if (empty($elem["DTEND_tz"])) {
-                    $elem["DTEND_tz"] = $elem["DTSTART_tz"];
+                // Secure retrieval of dates
+                $tzLocal = new DateTimeZone(date_default_timezone_get());
+
+                // Secure retrieval of start
+                if (isset($elem['DTSTART_array'][2])) {
+                    $start = (new DateTimeImmutable('@' . $elem['DTSTART_array'][2]))
+                        ->setTimezone($tzLocal);
+                } else {
+                    // Fallback for "all-day" events (YYYYMMDD) -> automatically uses the PHP time zone
+                    $start = (new DateTimeImmutable($elem['DTSTART']))
+                        ->setTimezone($tzLocal);
+                }
+
+                // Secure retrieval of end
+                if (isset($elem['DTEND_array'][2])) {
+                    $end = (new DateTimeImmutable('@' . $elem['DTEND_array'][2]))
+                        ->setTimezone($tzLocal);
+                } elseif (isset($elem['DURATION'])) {
+                    $end = $start->add(new DateInterval($elem['DURATION']));
+                } else {
+                    $end = $start;
+                    if ($end->format('H:i:s') == '00:00:00') {
+                       $end = $end->modify('+1 day -1 second');
+                    }
                 }
 
                 // Les événements ICS sur des journées complètes ont comme date de fin J+1 à 0h00
                 // Donc si la date de fin est à 0h00, on retire une seconde pour la rammener à J
-                $offset = date("H:i:s", strtotime($elem["DTEND_tz"])) == "00:00:00" ? "-1 second" : null;
-                $fin = date("Y-m-d H:i:s", strtotime($elem["DTEND_tz"]." $offset"));
+                if ($end->format('H:i:s') == '00:00:00') {
+                    $end = $end->modify('-1 second');
+                }
+
+                $fin = $end->format('Y-m-d H:i:s');
 
                 // Par défaut, nous mettons dans le champ motif l'information enregistrée dans la config, paramètre ICS-PatternX (ex: Agenda personnel)
                 // Mais nous pouvons mettre l'information présente dans le champ SUMMARY de l'événements. Dans ce cas, il faut préciser $this->pattern = "[SUMMARY]"; (exemple d'utilisation : enregistrement d'absences récurrentes dans Planning Biblio)
