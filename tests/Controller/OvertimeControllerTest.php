@@ -67,8 +67,8 @@ class OvertimeControllerTest extends PLBWebTestCase
 
         $crawler = $this->client->request('GET', "/overtime?annee=2022&perso_id=" . $agent->getId());
 
-        $result = $crawler->filterXPath('//h3[@class="d-print-none"]');
-        $this->assertEquals('Heures supplémentaires', $result->text('Node does not exist', false), 'h3 is Heures supplémentaires');
+        $result = $crawler->filterXPath('//h1');
+        $this->assertEquals('Heures supplémentaires', $result->text('Node does not exist', false), 'h1 is not Heures supplémentaires');
 
         $result = $crawler->filterXPath('//h4[@class="d-print-none"]');
         $this->assertEquals('Liste des demandes d\'heures supplémentaires', $result->text('Node does not exist', false), 'h4 is Liste des demandes de récupération');
@@ -128,8 +128,8 @@ class OvertimeControllerTest extends PLBWebTestCase
         $result = $crawler->filterXPath('//span[@class="pl-icon pl-icon-edit"]');
         $this->assertEmpty($result,'span logo edit title doesnt exist');
 
-        $result = $crawler->filterXPath('//h3[@class="d-print-none"]');
-        $this->assertEquals('Heures supplémentaires', $result->text('Node does not exist', false), 'h3 is Récupérations');
+        $result = $crawler->filterXPath('//h1');
+        $this->assertEquals('Heures supplémentaires', $result->text('Node does not exist', false), 'h1 is not Heures supplémentaires');
 
         $agent_no_overtime = $builder->build(Agent::class, array('login' => 'jover'));
         $this->logInAgent($agent_no_overtime, array(100));
@@ -139,8 +139,8 @@ class OvertimeControllerTest extends PLBWebTestCase
         $result = $crawler->filterXPath('//span[@class="pl-icon pl-icon-edit"]');
         $this->assertEmpty($result,'span logo edit title doesnt exist');
 
-        $result = $crawler->filterXPath('//h3[@class="d-print-none"]');
-        $this->assertEquals('Heures supplémentaires', $result->text('Node does not exist', false), 'h3 is Récupérations');
+        $result = $crawler->filterXPath('//h1');
+        $this->assertEquals('Heures supplémentaires', $result->text('Node does not exist', false), 'h3 is not Heures supplémentaires');
 
         $overTime2 = new OverTime();
         $overTime2->setDate($date);

@@ -154,6 +154,7 @@ class HolidayController extends BaseController
             'recovery'              => $this->config('Conges-Recuperations') == '0' or $voir_recup ? 1 : 0,
             'perso_ids'             => $perso_ids,
             'show_hours_to_days'    => $holiday_helper->showHoursToDays() ? 1 : 0,
+            'title'                 => $voir_recup ? 'List of compensatory times': 'List of holidays',
         );
 
         $this->templateParams($templateParams);
@@ -941,10 +942,9 @@ class HolidayController extends BaseController
             'waiting_credits'       => $credits_en_attente,
             'hours_to_days'         => $hours_to_days,
             'show_hours_to_days'    => $show_hours_to_days,
-            'accounts'              => $c->elements
+            'accounts'              => $c->elements,
+            'title'                 => 'Holiday credits',
         ));
-
-        $this->templateParams(array('bar' => 'foo'));
 
         return $this->output('holiday/accounts.html.twig');
     }

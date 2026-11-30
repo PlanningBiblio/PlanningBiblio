@@ -841,3 +841,21 @@ msgstr "Undo the last action"
 
 msgid "Redo the last action"
 msgstr "Redo the last action"
+
+msgid "Access denied"
+msgstr "Access denied"
+
+msgid "Holiday credits"
+msgstr "Holiday credits"
+
+msgid "Holiday information"
+msgstr "Holiday information"
+
+msgid "List of compensatory times"
+msgstr "List of compensatory times"
+
+msgid "List of holidays"
+msgstr "List of holidays"
+
+msgid "Overtime"
+msgstr "Overtime"
