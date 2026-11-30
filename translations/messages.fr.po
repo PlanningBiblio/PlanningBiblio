@@ -847,3 +847,21 @@ msgstr "Valeur actuelle :"
 
 msgid "Comment: %comment%"
 msgstr "Commentaire : %comment%"
+
+msgid "Access denied"
+msgstr "Accès refusé"
+
+msgid "Holiday credits"
+msgstr "Crédits de congés"
+
+msgid "Holiday information"
+msgstr "Informations sur les congés"
+
+msgid "List of compensatory times"
+msgstr "Liste des récupérations"
+
+msgid "List of holidays"
+msgstr "Liste des congés"
+
+msgid "Overtime"
+msgstr "Heures supplémentaires"

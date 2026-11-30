@@ -27,8 +27,8 @@ class OvertimeControllerAddTest extends PLBWebTestCase
 
         $crawler = $this->client->request('GET', "/overtime");
 
-        $result = $crawler->filterXPath('//h3[@class="d-print-none"]');
-        $this->assertEquals('Heures supplémentaires', $result->text(),'h3 is Récupérations');
+        $result = $crawler->filterXPath('//h1');
+        $this->assertEquals('Heures supplémentaires', $result->text(),'h1 is not Heures supplémentaires');
 
         $this->assertSelectorTextContains('h4', 'Liste des demandes d\'heures supplémentaires');
 
@@ -41,7 +41,7 @@ class OvertimeControllerAddTest extends PLBWebTestCase
         $result = $crawler->filterXPath('//div[@id="add-overtime-modal"]');
         $this->assertEquals('true', $result->attr('aria-modal'), 'check aria-modal');
 
-        $result = $crawler->filterXPath('//p');
+        $result = $crawler->filterXPath('//p')->eq(1);
         $this->assertEquals('Veuillez sélectionner le jour concerné par votre demande et le nombre d\'heures supplémentaires, puis saisir un commentaire.', $result->text());
 
         $result = $crawler->filter('#add-overtime-form label');

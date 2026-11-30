@@ -174,6 +174,7 @@ class OvertimeController extends BaseController
             'perso_name'                => nom($perso_id, 'prenom nom'),
             'managed'                   => $managed,
             'categories'                => $categories,
+            'title'                     => 'Overtime',
         ));
 
         return $this->output('overtime/index.html.twig');

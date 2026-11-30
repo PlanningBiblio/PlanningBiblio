@@ -157,10 +157,9 @@
 
 {% block page %}
   <div id="content-admin">
-    {% if perso_id != 0 %}
-      <h3 class="print_only">Liste des congés de {{ perso_name }}, {{ start | date('d/m/Y') }}-{{ end | date('d/m/Y') }}</h3>
-    {% endif %}
-    <h3 class='d-print-none'>Heures supplémentaires</h3>
+    <p class="d-none d-print-inline">
+      {{ title | trans }}{%if perso_name %} de {{ perso_name }}{% endif %} du {{ start | date('d/m/Y') }} à {{ end | date('d/m/Y') }}
+    </p>
     <div class="admin-div">
       <div id='liste'>
         <h4 class='d-print-none'>Liste des demandes d'heures supplémentaires</h4>

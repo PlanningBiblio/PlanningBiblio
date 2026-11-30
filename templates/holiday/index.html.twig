@@ -3,14 +3,9 @@
 {% extends 'base.html.twig' %}
 
 {% block page %}
-  {% if conges_recuperation == 1 and show_recovery %}
-    <h3 class="d-print-none">Liste des récupérations</h3>
-  {% else %}
-    <h3 class="d-print-none">Liste des congés</h3>
-  {% endif %}
-  <h3 class="print_only">
-    Liste des congés de {{ agent_name }}, de {{ debut }} à {{ fin }}.
-  </h3>
+  <p class="d-none d-print-inline">
+    {{ title | trans }}{%if agent_name %} de {{ agent_name }}{% endif %} du {{ debut }} à {{ fin }}
+  </p>
 
   <form name="form" method="get" action="{{ asset("holiday") }}" class="d-print-none" novalidate>
     <div class="row row-search">
