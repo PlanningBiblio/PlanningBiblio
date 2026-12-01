@@ -884,14 +884,32 @@ msgstr "Planning du %start% au %end%"
 msgid "All"
 msgstr "Tous"
 
+msgid "Absence statistics"
+msgstr "Statistiques sur les absences"
+
+msgid "List of agents present and absent"
+msgstr "Liste des agents présents et absents"
+
 msgid "Timesheet statistics"
 msgstr "Statistiques - Feuille de temps"
 
 msgid "Statistics by agent"
 msgstr "Statistiques par agent"
 
+msgid "Statistics by position"
+msgstr "Statistiques par poste"
+
+msgid "Statistics by position (Summary)"
+msgstr "Statistiques par poste (Synthèse)"
+
+msgid "Statistics by reinforcement position"
+msgstr "Statistiques par poste de renfort"
+
 msgid "Statistics by status"
 msgstr "Statistiques par statut"
 
 msgid "Statistics by service"
 msgstr "Statistiques par service"
+
+msgid "Statistics on Saturdays worked"
+msgstr "Statistiques sur les samedis travaillés"
