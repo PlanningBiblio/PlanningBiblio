@@ -19,6 +19,7 @@ use App\Planno\Framework;
 use App\Planno\PresentSet;
 use App\Service\PublicHolidayService;
 use DateTime;
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -112,6 +113,10 @@ class PlanningController extends BaseController
             $redoable = 0;
         }
 
+        $dateDt = new DateTimeImmutable($date);
+
+        $title = $this->translator->trans('Planning for %date%', ['%date%' => $dateDt->format('d/m/Y')]);
+
         // Index page only
         $this->templateParams(array(
             'start' => $this->dates[0]->dates[0],
@@ -126,6 +131,7 @@ class PlanningController extends BaseController
             'redoable' => $redoable,
             'show_framework_select' => $show_framework_select,
             'comments' => $comments[$date][$site],
+            'title' => $title,
         ));
 
 
@@ -1686,6 +1692,18 @@ class PlanningController extends BaseController
 
         if ($view == 'week') {
             $end = $this->config('Dimanche') ? 6 : 5;
+
+            $startDt = new DateTimeImmutable($dates[0]);
+            $endDt = new DateTimeImmutable($dates[$end]);
+
+            $title = $this->translator->trans('Planning from %start% to %end%', [
+                '%start%' => $startDt->format('d/m/Y'),
+                '%end%' => $endDt->format('d/m/Y'),
+            ]);
+
+            $this->templateParams([
+                'title' => $title,
+            ]);
         }
 
         for ($j = 0; $j <= $end; $j++) {

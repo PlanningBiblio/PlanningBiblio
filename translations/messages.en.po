@@ -865,3 +865,9 @@ msgstr "Calendar"
 
 msgid "Calendar for %username% from %start% to %end%"
 msgstr "Calendar for %username% from %start% to %end%"
+
+msgid "Planning for %date%"
+msgstr "Planning for %date%"
+
+msgid "Planning from %start% to %end%"
+msgstr "Planning from %start% to %end%"
