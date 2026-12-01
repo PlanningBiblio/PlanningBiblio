@@ -94,8 +94,8 @@ class CalendarControllerTest extends PLBWebTestCase
             'perso_id' => $agent->getId(),
         ));
 
-        $result = $crawler->filterXPath('//h3');
-        $this->assertEquals(' Agenda de Devoe John du 26/09/2022 au 29/09/2022 ', $result->text('Node does not exist', false), 'h3 is Agenda');
+        $result = $crawler->filterXPath('//h1');
+        $this->assertEquals('Agenda de Devoe John du 26/09/2022 au 29/09/2022', $result->text('Node does not exist', false), 'h1 is Agenda');
 
         $result = $crawler->filterXPath('//tr[@class="text-center row-header"]');
         $this->assertStringContainsString('Lundi', $result->text('Node does not exist', false), 'Lundi');
@@ -146,8 +146,8 @@ class CalendarControllerTest extends PLBWebTestCase
             'perso_id' => $agent2->getId(),
         ));
 
-        $result = $crawler->filterXPath('//h3');
-        $this->assertEquals(' Agenda de Doenv Jean du 26/09/2022 au 29/09/2022 ', $result->text('Node does not exist', false), 'h3 is Agenda');
+        $result = $crawler->filterXPath('//h1');
+        $this->assertEquals('Agenda de Doenv Jean du 26/09/2022 au 29/09/2022', $result->text('Node does not exist', false), 'h1 is Agenda');
 
         $result = $crawler->filterXPath('//tr[@class="text-center row-header"]');
         $this->assertStringContainsString('Lundi', $result->text('Node does not exist', false), 'Lundi');
@@ -314,8 +314,8 @@ class CalendarControllerTest extends PLBWebTestCase
             'perso_id' => $agent2->getId(),
         ));
 
-        $result = $crawler->filterXPath('//h3');
-        $this->assertEquals(' Agenda de Doenv Jean du 26/09/2022 au 29/09/2022 ', $result->text('Node does not exist', false), 'h3 is Agenda');
+        $result = $crawler->filterXPath('//h1');
+        $this->assertEquals('Agenda de Doenv Jean du 26/09/2022 au 29/09/2022', $result->text('Node does not exist', false), 'h1 is Agenda');
 
         $result = $crawler->filterXPath('//tr[@class="text-center row-header"]');
         $this->assertStringContainsString('Lundi', $result->text('Node does not exist', false), 'Lundi');
@@ -343,8 +343,8 @@ class CalendarControllerTest extends PLBWebTestCase
             'perso_id' => $agent->getId(),
         ));
 
-        $result = $crawler->filterXPath('//h3');
-        $this->assertEquals(' Agenda de Devoe John du 26/09/2022 au 27/09/2022 ', $result->text('Node does not exist', false), 'h3 is Agenda');
+        $result = $crawler->filterXPath('//h1');
+        $this->assertEquals('Agenda de Devoe John du 26/09/2022 au 27/09/2022', $result->text('Node does not exist', false), 'h1 is Agenda');
 
 
         $result = $crawler->filterXPath('//tr[@class="text-center row-header"]');
@@ -360,8 +360,8 @@ class CalendarControllerTest extends PLBWebTestCase
             'perso_id' => $agent->getId(),
         ));
 
-        $result = $crawler->filterXPath('//h3');
-        $this->assertEquals(' Agenda de Devoe John du 26/09/2022 au 29/09/2022 ', $result->text('Node does not exist', false), 'h3 is Agenda');
+        $result = $crawler->filterXPath('//h1');
+        $this->assertEquals('Agenda de Devoe John du 26/09/2022 au 29/09/2022', $result->text('Node does not exist', false), 'h1 is Agenda');
 
 
         $result = $crawler->filterXPath('//tr[@class="text-center row-header"]');
@@ -385,7 +385,7 @@ class CalendarControllerTest extends PLBWebTestCase
             'perso_id' => $agent->getId(),
         ));
 
-        $result = $crawler->filterXPath('//h3');
-        $this->assertEquals('Agenda', $result->text('Node does not exist', false), 'h3 is Agenda');
+        $result = $crawler->filterXPath('//h1');
+        $this->assertEquals('Agenda', $result->text('Node does not exist', false), 'h1 is Agenda');
     }
 }

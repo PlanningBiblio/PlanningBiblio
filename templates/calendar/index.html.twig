@@ -4,11 +4,6 @@
 
 {% block page %}
   <div id="div_agenda">
-    {% if agent is not null %}
-      <h3> Agenda de {{ agent }} du {{ begin }} au {{ end }} </h3>
-    {% else %}
-      <h3>Agenda</h3>
-    {% endif %}
     <div id="div_agenda_content">
     {% if agents is iterable %}
       <form name="form" id="calendar-form" method="get" action="{{ asset('calendar') }}" novalidate>
