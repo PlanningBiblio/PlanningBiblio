@@ -859,3 +859,9 @@ msgstr "List of holidays"
 
 msgid "Overtime"
 msgstr "Overtime"
+
+msgid "Calendar"
+msgstr "Calendar"
+
+msgid "Calendar for %username% from %start% to %end%"
+msgstr "Calendar for %username% from %start% to %end%"

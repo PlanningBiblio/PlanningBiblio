@@ -862,3 +862,9 @@ msgstr "Liste des congés"
 
 msgid "Overtime"
 msgstr "Heures supplémentaires"
+
+msgid "Calendar"
+msgstr "Agenda"
+
+msgid "Calendar for %username% from %start% to %end%"
+msgstr "Agenda de %username% du %start% au %end%"
