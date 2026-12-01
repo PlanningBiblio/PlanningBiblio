@@ -224,6 +224,9 @@ msgstr "Agent"
 msgid "Agent(s)"
 msgstr "Agent(s)"
 
+msgid "Agents"
+msgstr "Agents"
+
 msgid "Hours"
 msgstr "Heures"
 
@@ -364,6 +367,9 @@ msgstr "Activités disponibles"
 
 msgid "Assigned activities"
 msgstr "Activités attribuées"
+
+msgid "Services"
+msgstr "Services"
 
 msgid "Status"
 msgstr "Statut"
@@ -874,3 +880,18 @@ msgstr "Planning du %date%"
 
 msgid "Planning from %start% to %end%"
 msgstr "Planning du %start% au %end%"
+
+msgid "All"
+msgstr "Tous"
+
+msgid "Timesheet statistics"
+msgstr "Statistiques - Feuille de temps"
+
+msgid "Statistics by agent"
+msgstr "Statistiques par agent"
+
+msgid "Statistics by status"
+msgstr "Statistiques par statut"
+
+msgid "Statistics by service"
+msgstr "Statistiques par service"

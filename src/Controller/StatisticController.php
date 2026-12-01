@@ -31,7 +31,6 @@ include_once __DIR__ . '/../../legacy/Class/class.personnel.php';
 
 class StatisticController extends BaseController
 {
-
     #[Route(path: '/statistics/agent', name: 'statistics.agent', methods: ['GET', 'POST'])]
     #[Route(path: '/statistics/service', name: 'statistics.service', methods: ['GET', 'POST'])]
     #[Route(path: '/statistics/status', name: 'statistics.status', methods: ['GET', 'POST'])]
@@ -580,7 +579,13 @@ class StatisticController extends BaseController
         $s->ouverture();
         $ouverture = $s->ouvertureTexte;
 
-        $this->templateParams(array(
+        $types = match($type) {
+            'agent' => 'Agents',
+            'service' => 'Services',
+            'status' => 'Statuses',
+        };
+
+        $this->templateParams([
             'debut' => $debut,
             'fin' => $fin,
             'statisticsHours' => $statisticsHours,
@@ -594,23 +599,26 @@ class StatisticController extends BaseController
             'exists_JF' => $exists_JF,
             'exists_absences' => $exists_absences,
             'heures_tab_global' => $heures_tab_global,
-        ));
-        
+            'type' => $type,
+            'types' => $types,
+        ]);
+
+        // TODO / FIXME : Make type agent compatible with $data and $object
         if ($type == 'agent') {
-            $this->templateParams(array(
+            $this->templateParams([
                 'agents' => $data,
                 'agents_list' => $agents_list,
-            ));
-        }
-
-        if (in_array($type, ['service', 'status'])) {
-            $this->templateParams(array(
+                'title' => 'Statistics by agent',
+            ]);
+        } else {
+            $this->templateParams([
                 'data' => $data,
                 'objects' => $objects,
-            ));
+                'title' => 'Statistics by ' . $type,
+            ]);
         }
 
-        return $this->output("statistics/$type.html.twig");
+        return $this->output("statistics/common.html.twig");
     }
 
 
@@ -2027,7 +2035,7 @@ class StatisticController extends BaseController
         $_SESSION['oups']['stat_groupesPerso'] = $totauxGroupesPerso;
         $_SESSION['oups']['stat_groupes'] = $group_keys;
 
-        $this->templateParams(array(
+        $this->templateParams([
             'debutFr'             => $debutFr,
             'finFr'               => $finFr,
             'CSRFToken'           => $CSRFToken,
@@ -2047,8 +2055,10 @@ class StatisticController extends BaseController
             'siteAgents'          => $siteAgents,
             'sitesHeures'         => $siteHeures,
             'totalAgents'         => $totalAgents,
-            'totalHeures'         => heure4($totalHeures)
-        ));
+            'totalHeures'         => heure4($totalHeures),
+            'title'               => 'Timesheet statistics',
+        ]);
+
         return $this->output('statistics/time.html.twig');
     }
 
