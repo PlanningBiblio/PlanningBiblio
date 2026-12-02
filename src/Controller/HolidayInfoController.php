@@ -35,6 +35,7 @@ class HolidayInfoController extends BaseController
             'info' => $info,
             'start' => $start,
             'end' => $end,
+            'title' => 'Holiday information',
         ]);
 
         return $this->output('holidayInfo/index.html.twig');
@@ -47,14 +48,13 @@ class HolidayInfoController extends BaseController
             return $this->redirectToRoute('access-denied');
         }
 
-        $this->templateParams(
-            array(
-                'id'    => null,
-                'debut' => null,
-                'fin'   => null,
-                'texte' => null,
-            )
-        );
+        $this->templateParams([
+            'id'    => null,
+            'debut' => null,
+            'fin'   => null,
+            'texte' => null,
+            'title' => 'Holiday information',
+        ]);
 
         return $this->output('holidayInfo/edit.html.twig');
     }
@@ -74,14 +74,13 @@ class HolidayInfoController extends BaseController
         $fin = dateFr($db->result[0]['fin']);
         $texte = $db->result[0]['texte'];
 
-        $this->templateParams(
-            array(
-                'id'     => $id,
-                'debut'  => $debut,
-                'fin'    => $fin,
-                'texte'  => $texte
-            )
-        );
+        $this->templateParams([
+            'id'     => $id,
+            'debut'  => $debut,
+            'fin'    => $fin,
+            'texte'  => $texte,
+            'title' => 'Holiday information',
+        ]);
 
         return $this->output('holidayInfo/edit.html.twig');
     }

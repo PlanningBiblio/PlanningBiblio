@@ -409,20 +409,29 @@ class CalendarController extends BaseController
         $d = new \datePl($endSQL);
         $cellsAfter = $d->position > 0 ? 7-$d->position : 0;
 
-        $this->templateParams(array(
-            "admin"       => $admin,
-            "agent"       => $agent,
-            "agents"      => $agents,
+        if ($agent) {
+            $title = $this->translator->trans('Calendar for %username% from %start% to %end%', [
+                '%username%' => $agent,
+                '%start%' => $start->format('d/m/Y'),
+                '%end%' => $end->format('d/m/Y'),
+            ]);
+        } else {
+            $title = $this->translator->trans('Calendar');
+        }
+
+        $this->templateParams([
+            'admin'       => $admin,
+            'agent'       => $agent,
+            'agents'      => $agents,
             'begin'       => $start->format('d/m/Y'),
-            'beginSQL'    => $startSQL,
-            "cellsAfter"  => $cellsAfter,
-            "cellsBefore" => $cellsBefore,
-            "days"        => $days,
+            'cellsAfter'  => $cellsAfter,
+            'cellsBefore' => $cellsBefore,
+            'days'        => $days,
             'end'         => $end->format('d/m/Y'),
-            'endSQL'      => $endSQL,
-            "nbSites"     => $nbSites,
-            "perso_id"    => $perso_id
-        ));
+            'nbSites'     => $nbSites,
+            'perso_id'    => $perso_id,
+            'title'       => $title,
+        ]);
 
         return $this->output('calendar/index.html.twig');
     }

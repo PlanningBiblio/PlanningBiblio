@@ -53,7 +53,7 @@ class HolidayInfoControllerTest extends PLBWebTestCase
 
         $crawler = $this->client->request('GET', '/holiday-info/add');
 
-        $this->assertSelectorTextContains('h3', 'Informations sur les congés');
+        $this->assertSelectorTextContains('h1', 'Informations sur les congés');
         $this->assertSelectorTextContains('h4', 'Ajout d\'une information');
 
         $result=$crawler->filter('label')->eq(0);
@@ -107,7 +107,7 @@ class HolidayInfoControllerTest extends PLBWebTestCase
 
         $crawler = $this->client->request('GET', "/holiday-info/$id");
 
-        $this->assertSelectorTextContains('h3', 'Informations sur les congés');
+        $this->assertSelectorTextContains('h1', 'Informations sur les congés');
 
         $this->assertSelectorTextContains('h4', 'Modification des informations sur les congés');
 
@@ -147,7 +147,7 @@ class HolidayInfoControllerTest extends PLBWebTestCase
 
         $crawler = $this->client->request('GET', "/holiday-info");
 
-        $this->assertSelectorTextContains('h3', 'Informations sur les congés');
+        $this->assertSelectorTextContains('h1', 'Informations sur les congés');
 
         $result = $crawler->filterXPath('//a[@href="/holiday-info/add"]');
         $this->assertEquals('Ajouter', $result->text('Node does not exist', false), 'a is Ajouter');
@@ -168,7 +168,7 @@ class HolidayInfoControllerTest extends PLBWebTestCase
 
         $crawler = $this->client->request('GET', "/holiday-info");
 
-        $this->assertSelectorTextContains('h3', 'Informations sur les congés');
+        $this->assertSelectorTextContains('h1', 'Informations sur les congés');
 
         $result = $crawler->filterXPath('//a[@href="/holiday-info/add"]');
         $this->assertEquals('Ajouter', $result->text('Node does not exist', false), 'a is Ajouter');

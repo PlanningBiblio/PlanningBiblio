@@ -224,6 +224,9 @@ msgstr "Agent"
 msgid "Agent(s)"
 msgstr "Agent(s)"
 
+msgid "Agents"
+msgstr "Agents"
+
 msgid "Hours"
 msgstr "Heures"
 
@@ -364,6 +367,9 @@ msgstr "Activités disponibles"
 
 msgid "Assigned activities"
 msgstr "Activités attribuées"
+
+msgid "Services"
+msgstr "Services"
 
 msgid "Status"
 msgstr "Statut"
@@ -844,3 +850,72 @@ msgstr "Rétablir la dernière action"
 
 msgid "Current value :"
 msgstr "Valeur actuelle :"
+
+msgid "Access denied"
+msgstr "Accès refusé"
+
+msgid "Holiday credits"
+msgstr "Crédits de congés"
+
+msgid "Holiday information"
+msgstr "Informations sur les congés"
+
+msgid "List of compensatory times"
+msgstr "Liste des récupérations"
+
+msgid "List of holidays"
+msgstr "Liste des congés"
+
+msgid "Overtime"
+msgstr "Heures supplémentaires"
+
+msgid "Calendar"
+msgstr "Agenda"
+
+msgid "Calendar for %username% from %start% to %end%"
+msgstr "Agenda de %username% du %start% au %end%"
+
+msgid "Planning for %date%"
+msgstr "Planning du %date%"
+
+msgid "Planning from %start% to %end%"
+msgstr "Planning du %start% au %end%"
+
+msgid "All"
+msgstr "Tous"
+
+msgid "Absence statistics"
+msgstr "Statistiques sur les absences"
+
+msgid "List of agents present and absent"
+msgstr "Liste des agents présents et absents"
+
+msgid "Timesheet statistics"
+msgstr "Statistiques - Feuille de temps"
+
+msgid "Statistics by agent"
+msgstr "Statistiques par agent"
+
+msgid "Statistics by position"
+msgstr "Statistiques par poste"
+
+msgid "Statistics by position (Summary)"
+msgstr "Statistiques par poste (Synthèse)"
+
+msgid "Statistics by reinforcement position"
+msgstr "Statistiques par poste de renfort"
+
+msgid "Statistics by status"
+msgstr "Statistiques par statut"
+
+msgid "Statistics by service"
+msgstr "Statistiques par service"
+
+msgid "Statistics on Saturdays worked"
+msgstr "Statistiques sur les samedis travaillés"
+
+msgid "Information messages"
+msgstr "Messages d'informations"
+
+msgid "List of skills"
+msgstr "Liste des activités"

@@ -1,43 +1,64 @@
-{# statistics/service.html.twig #}
+{# statistics/common.html.twig #}
 
-{% extends "base.html.twig" %}
+{% extends 'base.html.twig' %}
 
 {% block page %}
   <div id="content-form">
-    <h3>Statistiques par service</h3>
     <table class="statistics-div">
       <tr style='vertical-align:top;'>
         <td id='stat-col1'>
-          <form name="form" id="form" action="{{ asset('statistics/service')}}" method="post" novalidate>
+          <form name="form" id="form" action="{{ asset('statistics/') }}{{ type }}" method="post" novalidate>
             <input type="hidden" name="statisticsDefaultHours" id="statisticsDefaultHours" value="{{ config('Statistiques-Heures') }}" />
             <table>
               <tr>
-                <td><label >Début</label></td>
-                <td><input type="text" name="debut" value="{{ debut }}" class="datepicker start-date form-control"/></td>
+                <td>
+                  <label>{{ 'Start' | trans }}</label>
+                </td>
+                <td>
+                  <input type="text" name="debut" value="{{ debut }}" class="datepicker start-date form-control"/>
+                </td>
               </tr>
               <tr>
-                <td><label >Fin</label></td>
-                <td><input type="text" name="fin" value="{{ fin }}" class="datepicker end-date form-control" required/></td>
+                <td>
+                  <label>{{ 'End' | trans }}</label>
+                </td>
+                <td>
+                  <input type="text" name="fin" value="{{ fin }}" class="datepicker end-date form-control" required/>
+                </td>
               </tr>
               <tr>
                 <td></td>
                 <td class="invalid-feedback">{% trans from 'validators' %}Please choose a valid date interval.{% endtrans %}</td>
               </tr>
               <tr style='vertical-align:top'>
-                <td><label >Services</label></td>
                 <td>
-                  <select name='service[]' multiple='multiple' size='20' onchange='verif_select("service");' class="form-select form-select-sm" >
-                    {% if objects is iterable %}
-                      <option value='Tous'>Tous</option>
-                      {% for o in objects %}
-                          <option value='{{ o.id }}' {{ (o.id in data) ? "selected = 'selected'" : " " }}>{{ o.valeur }}</option>
-                      {% endfor %} 
+                  <label>{{ types | trans }}</label>
+                </td>
+                <td>
+                  <select name="{{ type }}[]" multiple="multiple" size="20" onchange="verif_select('{{ type }}');" class="form-select form-select-sm">
+                    {# TODO / FIXME : Make type agent compatible with 'data' and 'object'. #}
+                    {% if (type == 'agent' and agents_list is iterable) or objects is iterable %}
+                      <option value='Tous'>{{ 'All' | trans }}</option>
+                      {% if type == 'agent' %}
+                        {% for elem in agents_list %}
+                          {% if agents is defined %}
+                            <option value='{{ elem.id }}' {{ (elem.id in agents) ? 'selected' : '' }}>{{ elem.nom }} {{ elem.prenom }}</option>
+                          {% endif %}
+                        {% endfor %}
+                      {% else %}
+                        {% for o in objects %}
+                          <option value='{{ o.id }}' {{ (o.id in data) ? 'selected' : '' }}>{{ o.valeur }}</option>
+                        {% endfor %}
+                      {% endif %}
                     {% endif %}
                   </select>
                 </td>
               </tr>
+
               <tr style='vertical-align:top;'>
-                <td><label for="statisticsHours" >Heures<sup>*</sup></label></td>
+                <td>
+                  <label for="statisticsHours" >{{ 'Hours' | trans }}<sup>*</sup></label>
+                </td>
                 <td>
                   <textarea name="statisticsHours" id="statisticsHours" rows="7" class="form-control">{{ statisticsHours }}</textarea><br/>
                   <a href="javascript:statisticsGetDefaultHours()" id="statisticsDefaultHours_link">Charger les heures par défaut</a>
@@ -45,12 +66,14 @@
               </tr>
               {% if nbSites > 1 %}
                 <tr style='vertical-align:top'>
-                  <td><label >Sites</label></td>
+                  <td>
+                    <label>{{ 'Sites' | trans }}</label>
+                  </td>
                   <td>
                     <select name='selectedSites[]' multiple='multiple' size='{{ nbSites+1 }}' onchange='verif_select("selectedSites");' class="form-select form-select-sm" >
                       <option value='Tous'>Tous</option>
                       {% for i in 1..nbSites %}
-                        <option value='{{ i }}' {{ (i in selectedSites)?"selected = 'selected'":" " }}>{{ multisites[i] }}</option>
+                        <option value='{{ i }}' {{ (i in selectedSites) ? 'selected' : '' }}>{{ multisites[i] }}</option>
                       {% endfor %}
                     </select>
                   </td>
@@ -58,18 +81,21 @@
               {% endif %}
               <tr>
                 <td colspan='2' class="text-center p-3">
-                  <input type="button" value="{% trans %}Clear{% endtrans %}" onclick="location.href='{{ asset('statistics/service')}}?debut=&amp;fin=&amp;agents='" class="btn btn-secondary" />
+                  {# TODO / FIXME : The following line has no effect. Create a reset route. #}
+                  <input type="button" id="reset" value="{% trans %}Clear{% endtrans %}" onclick="location.href='{{ asset('statistics/')}}{{ type }}?debut=fin=&amp;agents='" class="btn btn-secondary" />
                   &nbsp;&nbsp;<input type="submit" role="button" value="{% trans %}Search{% endtrans %}" class="btn btn-primary" />
                 </td>
               </tr>
               <tr>
-                <td colspan='2'><hr/></td>
+                <td colspan='2'>
+                  <hr/>
+                </td>
               </tr>
               <tr>
                 <td>Exporter </td>
                 <td>
-                  <a href="{{ path('statistics.export', {name: 'service', type: 'csv'}) }}">CSV</a>&nbsp;&nbsp;
-                  <a href="{{ path('statistics.export', {name: 'service', type: 'xsl'}) }}">XLS</a>
+                  <a href="{{ path('statistics.export', {name: type, type: 'csv'}) }}">CSV</a>&nbsp;&nbsp;
+                  <a href="{{ path('statistics.export', {name: type, type: 'xsl'}) }}">XLS</a>
                 </td>
               </tr>
               <tr>
@@ -89,33 +115,39 @@
         </td>
         <td>
           {% if tab %}
-            <b>Statistiques par service du {{ debut }} au {{ fin }}</b>
+            <b>Statistiques par {{ type }} du {{ debut }} au {{ fin }}</b>
             {# raw is needed because ouverture contains HTML (see statistiques::ouverture) #}
             {{ ouverture | raw }}
             <table border='1' cellspacing='0' cellpadding='0' class="statistics-table">
               <tr class='th'>
-                <td style='width:200px; padding-left:8px;'>Services</td>
+                <td style='width:200px; padding-left:8px;'>{{ types | trans }}</td>
                 <td style='width:280px; padding-left:8px;'>Postes</td>
-                <td style='width:120px; padding-left:8px;'>Samedi</td>
-                  {% if exists_dimanche == true %}
-                    <td style='width:120px; padding-left:8px;'>Dimanche</td>   
-                  {% endif %} 
-                  {% if exists_JF == true %}
-                    <td style='width:120px; padding-left:8px;'>J. Fériés</td>   
-                  {% endif %}
-                  {% if exists_absences == true %}
-                    <td style='width:120px; padding-left:8px;'>Absences</td>   
-                  {% endif %}
-                  {% for v in heures_tab_global %}
-                    <td style='width:120px; padding-left:8px;'>{{ v[2] }}</td>   
-                  {% endfor %}                
+                {% if exists_samedi == true %}
+                  <td style='width:120px; padding-left:8px;'>Samedi</td>
+                {% endif %} 
+                {% if exists_dimanche == true %}
+                  <td style='width:120px; padding-left:8px;'>Dimanche</td>   
+                {% endif %} 
+                {% if exists_JF == true %}
+                  <td style='width:120px; padding-left:8px;'>J. Feriés</td>   
+                {% endif %}
+                {% if exists_absences == true %}
+                  <td style='width:120px; padding-left:8px;'>Absences</td>   
+                {% endif %}
+                {% for v in heures_tab_global %}
+                  <td style='width:120px; padding-left:8px;'>{{ v[2] }}</td>   
+                {% endfor %}                
               </tr>
               {% for elem in tab %}
                   <tr style='vertical-align:top;'>
                     <td style='padding-left:8px;'>
                       <table>
                         <tr>
-                          <td colspan='2'><b>{{ elem[0] }}</b></td>
+                          {% if type == 'agent' %}
+                            <td colspan='2'><b>{{elem[0][1]}} {{elem[0][2]}}</b></td>
+                          {% else %}
+                            <td colspan='2'><b>{{ elem[0] }}</b></td>
+                          {% endif %}
                         </tr>
                         <tr>
                           <td>Total</td>
@@ -149,43 +181,46 @@
                       {% for poste in elem[1] %}
                         <tr style='vertical-align:top;'>
                           <td>
-                            <b>{{ poste[1] }}</b><br/><i>{{ poste.siteEtage }}</i>
+                            <b>{{ poste[1] }}</b><br/>
+                            <i>{{ poste.siteEtage }}</i>
                           </td>
-                          <td class='statistiques-heures'>{{ poste[3] }}</td>
+                          <td class="statistiques-heures">{{ poste[3] }}</td>
                         </tr>
                       {% endfor %}
                     </table>
                   </td>
-                  <td style='padding-left:8px;'>
-                    {{  elem[3] | length }} {{ elem[3] | length > 1 ? "samedis" : "samedi" }}
-                    <br/>
-                    {% for samedi in elem[3] %}
-                      {{ samedi[0] }}&nbsp;:&nbsp;{{ samedi[1] }}<br/>
-                    {% endfor %}
-                  </td>
+                  {% if exists_samedi == true %}
+                    <td style='padding-left:8px;'>
+                      {{ elem[3] | length }} {{ elem[3] | length > 1 ? 'samedis' : 'samedi' }}
+                      <br/>
+                      {% for samedi in elem[3] %}
+                        {{ samedi[0] }} : {{ samedi[1] }}<br/>
+                      {% endfor %}
+                    </td>
+                  {% endif %}
                   {% if exists_dimanche == true %}
                     <td style='padding-left:8px;'>
-                      {{  elem[6] | length }} {{ elem[6] | length > 1 ? "dimanches" : "dimanche" }}
+                      {{ elem[6] | length }} {{ elem[6] | length > 1 ? 'dimanches' : 'dimanche' }}
                       <br/>
-                      {% for dimanche in elem[6] %}
-                        {{ dimanche [0] }}&nbsp;:&nbsp;{{ dimanche[1] }}<br/>
+                      {% for sunday in elem[6] %}
+                        {{ sunday[0] }} : {{ sunday[1] }}<br/>
                       {% endfor %}
                     </td>
                   {% endif %}
                   {% if exists_JF == true %}
                     <td style='padding-left:8px;'>
-                      {{  elem[8] | length }} {{ elem[8] | length > 1 ? "J. feriés" : "J. ferié" }}
+                      {{ elem[8] | length }} {{ elem[8] | length > 1 ? 'J. feriés' : 'J. ferié' }}
                       <br/>
                       {% for ferie in elem[8] %}
-                        {{ ferie[0] }}&nbsp;:&nbsp;{{ ferie[1] }}<br/>
+                        {{ ferie[0] }} : {{ ferie[1] }}<br/>
                       {% endfor %}
                     </td>
                   {% endif %}
                   {% if exists_absences == true %}
-                    <td>
-                      {{(elem[5] > 0)?'Total : '~elem[5] :" "}}<br/>
+                    <td style='padding-left:8px;'>
+                      {{ (elem[5] > 0) ? 'Total : '~elem[5] : ' '}}<br/>
                       {% for absence in elem[4] %}
-                        {{ absence[0] }}&nbsp;:&nbsp;{{ absence[1] }}<br/>
+                        {{ absence[0] }} : {{ absence[1] }}<br/>
                       {% endfor %}
                     </td>
                   {% endif %}
@@ -194,8 +229,7 @@
                       {% if elem[7][v[2]] is defined %}
                         Nb {{ v[2] }} : {{ elem[7][v[2]] | length - 1}}
                         {% for k,c in elem[7][v[2]].count %}
-                          <br/>{{ k }}  
-                          ({{ c }})
+                          <br/>{{ k }} {% if type != 'agent' %}({{ c }}){% endif %}
                         {% endfor %}  
                       {% endif %}
                     </td>
