@@ -913,3 +913,9 @@ msgstr "Statistiques par service"
 
 msgid "Statistics on Saturdays worked"
 msgstr "Statistiques sur les samedis travaillés"
+
+msgid "Information messages"
+msgstr "Messages d'informations"
+
+msgid "List of skills"
+msgstr "Liste des activités"

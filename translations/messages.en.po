@@ -910,3 +910,9 @@ msgstr "Statistics by service"
 
 msgid "Statistics on Saturdays worked"
 msgstr "Statistics on Saturdays worked"
+
+msgid "Information messages"
+msgstr "Information messages"
+
+msgid "List of skills"
+msgstr "List of skills"

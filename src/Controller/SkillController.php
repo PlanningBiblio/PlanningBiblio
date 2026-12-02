@@ -84,12 +84,12 @@ class SkillController extends BaseController
 
         $CSRFSession = $GLOBALS['CSRFSession'];
 
-        $this->templateParams(array(
+        $this->templateParams([
             'usedSkills' => $activites_utilisees,
             'skills' => $activites,
-            'CSRFSession' => $CSRFSession
-
-        ));
+            'CSRFSession' => $CSRFSession,
+            'title' => 'List of skills'
+        ]);
 
         return $this->output('skill/index.html.twig');
     }
