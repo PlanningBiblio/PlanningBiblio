@@ -12,6 +12,11 @@ $(document).ready(function(){
 
 function redo() {
 
+  // Disable the action, which can be launched via Ctrl+Y, when the icon is not visible (e.g., week page).
+  if (!$('#redo-action').is(':visible')) {
+    return;
+  }
+
   // No actions to redo
   if ($('#redo-action').hasClass('isDisabled')) {
     return;
