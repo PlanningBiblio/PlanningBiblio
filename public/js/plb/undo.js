@@ -12,6 +12,11 @@ $(document).ready(function(){
 
 function undo() {
 
+  // Disable the action, which can be launched via Ctrl+Z, when the icon is not visible (e.g., week page).
+  if (!$('#undo-action').is(':visible')) {
+    return;
+  }
+
   // No actions to undo
   if ($('#undo-action').hasClass('isDisabled')) {
     return;
