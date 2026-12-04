@@ -49,6 +49,12 @@ class PLBWebTestCase extends PantherTestCase
     }
 
     protected function logInAgent($agent, $rights = array(99, 100)) {
+        // The session id can only be set while no output has been sent (session_id()).
+        // Report where the output comes from, instead of the PHP warning.
+        if (headers_sent($file, $line)) {
+            $this->fail(sprintf('Output already sent in %s on line %d: the session cannot be set. Output through PHP (print, echo) must be avoided during the tests: see phpunit.xml.dist.', $file, $line));
+        }
+
         $_SESSION['login_id'] = $agent->getId();
         $_SESSION['login_nom'] = $agent->getLastname();
         $_SESSION['login_prenom'] = $agent->getFirstname();
