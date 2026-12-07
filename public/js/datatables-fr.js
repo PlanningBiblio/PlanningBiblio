@@ -1,3 +1,4 @@
+const DATATABLES_FR =
 {
     "aria": {
         "orderable": "Activer pour trier",
@@ -294,4 +295,4 @@
     },
     "thousands": " ",
     "zeroRecords": "Aucune entrée correspondante trouvée"
-}
+};
