@@ -109,14 +109,6 @@ function CJDataTableStripe() {
   });
 }
 
-/**
- * URL of the French language file of DataTables (same folder as this script)
- */
-function CJDataTableLanguageUrl() {
-  var src = $('script[src*="datatables-init"]').attr('src') || '';
-  return src.replace(/datatables-init\.js.*/, '') + 'dataTables.french.lang.json';
-}
-
 $(function () {
 
   // Sort strings without taking accents into account (declared before the tables are initialized)
@@ -192,7 +184,7 @@ $(function () {
       columns: columns,
       autoWidth: false,
       buttons: exportButtons,
-      language: { url: CJDataTableLanguageUrl() },
+      language: DATATABLES_FR,
       responsive: responsive,
 
       // On refait le zebra, à chaque fois que le tableau est redessiné.
