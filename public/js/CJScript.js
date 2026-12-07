@@ -94,13 +94,6 @@ function stackAlert(message, type='success', timeout=7000, position='top-center'
 
 // Fonction JQuery
 $(function(){
-
-    /** jsFileLocation
-     * Used to include other JS files. e.g. DataTable language and buttons files
-     */
-    jsFileLocation = $('script[src*=CJScript]').attr('src');  // the js file path
-    jsFileLocation = jsFileLocation.replace(/CJScript\.js.*/, '');   // the js folder path
-
    // Check all checkboxes 
    $(".CJCheckAll").click(function(){
         var checked = $(this).prop('checked');
