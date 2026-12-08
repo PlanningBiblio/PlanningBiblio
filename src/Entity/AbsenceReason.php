@@ -25,7 +25,7 @@ class AbsenceReason
     private int $type = 0;
 
     #[ORM\Column(length: 255)]
-    private ?string $notification_workflow = 'A';
+    private string $notification_workflow = 'A';
 
     #[ORM\Column]
     private bool $teleworking = false;
@@ -35,12 +35,12 @@ class AbsenceReason
         return $this->id;
     }
 
-    public function getNotificationWorkflow(): ?string
+    public function getNotificationWorkflow(): string
     {
         return $this->notification_workflow;
     }
 
-    public function setNotificationWorkflow(?string $notificationWorkflow): static
+    public function setNotificationWorkflow(string $notificationWorkflow): static
     {
         $this->notification_workflow = $notificationWorkflow;
 
