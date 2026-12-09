@@ -18,14 +18,14 @@ final class Version20261015090053 extends AbstractMigration
     {
         $dbprefix = $_ENV['DATABASE_PREFIX'];
 
-        $this->addSql("ALTER TABLE IF EXISTS {$dbprefix}conges_infos` ENGINE=InnoDB;");
+        $this->addSql("ALTER TABLE IF EXISTS `{$dbprefix}conges_infos` ENGINE=InnoDB;");
     }
 
     public function down(Schema $schema): void
     {
         $dbprefix = $_ENV['DATABASE_PREFIX'];
 
-        $this->addSql("ALTER TABLE IF EXISTS {$dbprefix}conges_infos` ENGINE=MyISAM;");
+        $this->addSql("ALTER TABLE IF EXISTS `{$dbprefix}conges_infos` ENGINE=MyISAM;");
     }
 
     public function isTransactional(): bool
