@@ -1829,7 +1829,7 @@ class PlanningController extends BaseController
                 $colspan += nb30($horaires['debut'], $horaires['fin']);
 
                 // MT54981
-                $agentsPlanning = new AgentsPlanning($date, $horaires['debut'], $horaires['fin'], $service, $agentsite, $category);
+                $agentsPlanning = new AgentsPlanning($date, $horaires['debut'], $horaires['fin']);
             }
             $tabs[$index]['colspan'] = $colspan;
 

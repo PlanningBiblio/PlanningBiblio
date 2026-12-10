@@ -15,11 +15,26 @@ class AgentsPlanning {
         private $date,
         private $start,
         private $end,
-        private $service,
-        private $site,
-        private $category,
         private EntityManagerInterface $entityManager,
     ) {
+
+        if (!get_config('Planning-AfficheAgentsDisponibles-site') || $site == $config['Planning-AfficheAgentsDisponibles-site']) {
+        $service = null;
+        if (get_config('Planning-AfficheAgentsDisponibles-service')) {
+            $service = $config['Planning-AfficheAgentsDisponibles-service'];
+        }
+        $agentsite = null;
+        if (get_config('Planning-AfficheAgentsDisponibles-site')) {
+            $agentsite = $config['Planning-AfficheAgentsDisponibles-site'];
+        }
+        $category = null;
+        if (get_config('Planning-AfficheAgentsDisponibles-category')) {
+            $category = $config['Planning-AfficheAgentsDisponibles-category'];
+        }
+        
+
+
+
         $this->availables = ($service) ? 
             $this->entityManager->getRepository(Agent::class)->findBy(['service' => $service]) :
             $this->entityManager->getRepository(Agent::class)->findAll();
