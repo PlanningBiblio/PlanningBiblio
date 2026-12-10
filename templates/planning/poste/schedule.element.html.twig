@@ -36,6 +36,9 @@
                   {% for h in t.horaires %}
                     <td colspan="{{ h.colspan }}" {% if view == 'default' %} class="sticky-line" {% endif %}>
                       {{ h.debut | hour_from_his }}-{{ h.fin | hour_from_his }}
+                      {% if t.unplaced %}
+                        <a id="{{ h.debut }}{{ h.debut }}" class="bg-transparent text-reset text-decoration-none" href="#" title="{{ h.unplaced_names }}">({{ h.unplaced_count }})</a>
+                      {% endif %}
                     </td>
                   {% endfor %}
                 </tr>

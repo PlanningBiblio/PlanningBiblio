@@ -1,5 +1,18 @@
 <?php
 
+namespace App\Service;
+
+/*
+ * TODO : Fix site, service, control : test show correct values only in the first colomn
+ * TODO : Add Ajax Update
+ * TODO : create the migration with empty values
+ * mariadb -e "INSERT INTO config (nom, type, valeur, commentaires, categorie, valeurs, technical, ordre) VALUES ('Planning-AfficheAgentsDisponibles', 'boolean', '1', 'MT54891', 'MT54891', '', 0, 10);"
+ * mariadb -e "INSERT INTO config (nom, type, valeur, commentaires, categorie, valeurs, technical, ordre) VALUES ('Planning-AfficheAgentsDisponibles-site', 'text', '1', 'MT54891', 'MT54891', '', 0, 10);"
+ * mariadb -e "INSERT INTO config (nom, type, valeur, commentaires, categorie, valeurs, technical, ordre) VALUES ('Planning-AfficheAgentsDisponibles-service', 'text', 'SAP', 'MT54891', 'MT54891', '', 0, 10);"
+ * mariadb -e "INSERT INTO config (nom, type, valeur, commentaires, categorie, valeurs, technical, ordre) VALUES ('Planning-AfficheAgentsDisponibles-category', 'text', 'Catégorie C', 'MT54891', 'MT54891', '', 0, 10);"
+ */
+
+
 use App\Entity\Agent;
 use App\Entity\Config;
 use App\Entity\SelectCategories;
@@ -10,24 +23,40 @@ require_once __DIR__ . '/../../legacy/Class/class.conges.php';
 
 class AgentsPlanning {
 
-    private $availables = array();
+    private $availables = [];
+    private $category;
+    private $date;
+    private $end;
+    private $site;
+    private $start;
 
     public function __construct(
-        private $date,
-        private $start,
-        private $end,
         private EntityManagerInterface $entityManager,
     ) {
-
         $config = $this->entityManager->getRepository(Config::class)->getAll();
 
         $service = $config['Planning-AfficheAgentsDisponibles-service'] ?? null;
-        $agentsite = $config['Planning-AfficheAgentsDisponibles-site'] ?? null;
-        $category = $config['Planning-AfficheAgentsDisponibles-category'] ?? null;
+        $this->site = $config['Planning-AfficheAgentsDisponibles-site'] ?? null;
+        $this->category = $config['Planning-AfficheAgentsDisponibles-category'] ?? null;
 
         $this->availables = ($service) ? 
             $this->entityManager->getRepository(Agent::class)->findBy(['service' => $service]) :
             $this->entityManager->getRepository(Agent::class)->findAll();
+    }
+
+    public function setDate($date): void
+    {
+        $this->date = $date;
+    }
+
+    public function setStart($start): void
+    {
+        $this->start = $start;
+    }
+
+    public function setEnd($end): void
+    {
+        $this->end = $end;
     }
 
     public function getAvailables() {
@@ -73,7 +102,7 @@ class AgentsPlanning {
         }
 
         foreach ($this->availables as $agent) {
-            if (!in_array($agent->getStatus, $statuses)) {
+            if (!in_array($agent->getStatus(), $statuses)) {
                 $this->removeById($agent->getId());
             }
         }
@@ -83,10 +112,8 @@ class AgentsPlanning {
     public function keepSite($site) {
         if (!$site) { return; }
         foreach ($this->availables as $agent) {
-            $sitesarray = $agent->getSites();
-
             # Agent belongs to site 
-            if (!is_array($sitesarray) || !in_array($site, $sitesarray)) {
+            if (!in_array($site, $agent->getSites())) {
                 $this->removeById($agent->getId());
             }
         }
@@ -107,11 +134,11 @@ class AgentsPlanning {
 
     // Removes workers that are unavailable during this period
     public function removeForTimes($start, $end) {
-        $db=new db();
+        $db = new \db();
         $config = $GLOBALS['config'];
-        $d=new datePl($this->date);
+        $d = new \datePl($this->date);
         if ($config['PlanningHebdo']) {
-            $p=new planningHebdo();
+            $p = new \planningHebdo();
             $p->debut=$this->date;
             $p->fin=$this->date;
             $p->valide=true;
@@ -145,7 +172,7 @@ class AgentsPlanning {
 
     // Removes workers that are already at work during this period
     public function removeForOccupied() {
-        $db=new db();
+        $db = new \db();
         $dbprefix = $GLOBALS['config']['dbprefix'];
         $req="SELECT `{$dbprefix}pl_poste`.`perso_id` AS `perso_id` FROM `{$dbprefix}pl_poste` "
         ."INNER JOIN `{$dbprefix}postes` ON `{$dbprefix}pl_poste`.`poste`=`{$dbprefix}postes`.`id` "
@@ -161,7 +188,7 @@ class AgentsPlanning {
     }
 
     public function removeForAbsences($valid = false) {
-        $db=new db();
+        $db = new \db();
         $db->select('absences', 'perso_id,valide', "`debut`<'$this->date $this->end' AND `fin` >'$this->date $this->start'");
 
         if ($db->result) {

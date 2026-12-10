@@ -42,6 +42,7 @@ class PlanningController extends BaseController
     private $admin1 = false;
     private $admin2 = false;
     private $adminNotes = false;
+    private $agentsPlanning;
     private $absenceReasons;
     private $absences = [];
     private $cellId = 0;
@@ -60,7 +61,7 @@ class PlanningController extends BaseController
 
     #[Route(path: '/{date?}', name: 'home', methods: ['GET'], requirements: ['date' => '\d{4}-\d{2}-\d{2}'])]
     #[Route(path: '/{site}/{date?}', name: 'homeWithSite', methods: ['GET'], requirements: ['site' => '\d+', 'date' => '\d{4}-\d{2}-\d{2}'])]
-    public function index(Request $request, PresentSet $presentSet)
+    public function index(Request $request, PresentSet $presentSet, AgentsPlanning $agentsPlanning)
     {
         // Show all week plannings.
         if (!$request->get('date') and !empty($_SESSION['week'])) {
@@ -173,6 +174,8 @@ class PlanningController extends BaseController
             return $this->output('planning/poste/index.html.twig');
 
         } else {
+            // MT54891
+            $this->agentsPlanning = $agentsPlanning;
 
             // ------------ Planning display --------------------//
             $this->createPlannings($request, $view);
@@ -1825,12 +1828,33 @@ class PlanningController extends BaseController
                 $tabs[$index]['horaires'][$key]['colspan'] = nb30($horaires['debut'], $horaires['fin']);
                 $tabs[$index]['horaires'][$key]['debut'] = $horaires['debut'];
                 $tabs[$index]['horaires'][$key]['fin'] = $horaires['fin'];
+                // MT54981
+                $tabs[$index]['unplaced'] = false;
+                $tabs[$index]['horaires'][$key]['unplaced_count'] = null;
+                $tabs[$index]['horaires'][$key]['unplaced_names'] = null;
 
                 $colspan += nb30($horaires['debut'], $horaires['fin']);
 
                 // MT54981
-                if ($this->config['Planning-AfficheAgentsDisponibles'] ?? false) {
-                    $agentsPlanning = new AgentsPlanning($date, $horaires['debut'], $horaires['fin']);
+                $configSite = $this->config['Planning-AfficheAgentsDisponibles-site'] ?? false;
+                if ($this->config['Planning-AfficheAgentsDisponibles'] ?? false
+                    and $index == 1
+                    and (!$configSite || $site == ($this->config['Planning-AfficheAgentsDisponibles-site'] ?? 0)
+                    )
+                ){
+                    $this->agentsPlanning->setDate($date);
+                    $this->agentsPlanning->setStart($horaires['debut']);
+                    $this->agentsPlanning->setEnd($horaires['fin']);
+                    $this->agentsPlanning->removeForAnyReason($horaires['debut'], $horaires['fin']);
+                    $agents_non_places = $this->agentsPlanning->getAvailables();
+                    if ($agents_non_places && is_array($agents_non_places)) {
+                        $noms_agents_non_places = join(", ", $this->agentsPlanning->getNames());
+                    } else {
+                        $noms_agents_non_places = 'Aucun';
+                    }
+                    $tabs[$index]['unplaced'] = true;
+                    $tabs[$index]['horaires'][$key]['unplaced_count'] = sizeof($agents_non_places);
+                    $tabs[$index]['horaires'][$key]['unplaced_names'] = $noms_agents_non_places;
                 }
             }
             $tabs[$index]['colspan'] = $colspan;
