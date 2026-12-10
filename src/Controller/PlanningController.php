@@ -1829,7 +1829,9 @@ class PlanningController extends BaseController
                 $colspan += nb30($horaires['debut'], $horaires['fin']);
 
                 // MT54981
-                $agentsPlanning = new AgentsPlanning($date, $horaires['debut'], $horaires['fin']);
+                if ($this->config['Planning-AfficheAgentsDisponibles'] ?? false) {
+                    $agentsPlanning = new AgentsPlanning($date, $horaires['debut'], $horaires['fin']);
+                }
             }
             $tabs[$index]['colspan'] = $colspan;
 

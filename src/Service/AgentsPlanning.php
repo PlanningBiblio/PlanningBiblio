@@ -1,6 +1,7 @@
 <?php
 
 use App\Entity\Agent;
+use App\Entity\Config;
 use App\Entity\SelectCategories;
 use App\Entity\SelectStatus;
 use Doctrine\ORM\EntityManagerInterface;
@@ -18,22 +19,11 @@ class AgentsPlanning {
         private EntityManagerInterface $entityManager,
     ) {
 
-        if (!get_config('Planning-AfficheAgentsDisponibles-site') || $site == $config['Planning-AfficheAgentsDisponibles-site']) {
-        $service = null;
-        if (get_config('Planning-AfficheAgentsDisponibles-service')) {
-            $service = $config['Planning-AfficheAgentsDisponibles-service'];
-        }
-        $agentsite = null;
-        if (get_config('Planning-AfficheAgentsDisponibles-site')) {
-            $agentsite = $config['Planning-AfficheAgentsDisponibles-site'];
-        }
-        $category = null;
-        if (get_config('Planning-AfficheAgentsDisponibles-category')) {
-            $category = $config['Planning-AfficheAgentsDisponibles-category'];
-        }
-        
+        $config = $this->entityManager->getRepository(Config::class)->getAll();
 
-
+        $service = $config['Planning-AfficheAgentsDisponibles-service'] ?? null;
+        $agentsite = $config['Planning-AfficheAgentsDisponibles-site'] ?? null;
+        $category = $config['Planning-AfficheAgentsDisponibles-category'] ?? null;
 
         $this->availables = ($service) ? 
             $this->entityManager->getRepository(Agent::class)->findBy(['service' => $service]) :
