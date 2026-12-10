@@ -17,6 +17,7 @@ use App\Entity\SeparationLine;
 use App\Planno\Helper\PlanningPositionHistoryHelper;
 use App\Planno\Framework;
 use App\Planno\PresentSet;
+use App\Service\AgentsPlanning;
 use App\Service\PublicHolidayService;
 use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
@@ -1827,6 +1828,8 @@ class PlanningController extends BaseController
 
                 $colspan += nb30($horaires['debut'], $horaires['fin']);
 
+                // MT54981
+                $agentsPlanning = new AgentsPlanning($date, $horaires['debut'], $horaires['fin'], $service, $agentsite, $category);
             }
             $tabs[$index]['colspan'] = $colspan;
 

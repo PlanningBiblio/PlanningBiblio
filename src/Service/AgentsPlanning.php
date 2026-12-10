@@ -1,6 +1,9 @@
 <?php
 
 use App\Entity\Agent;
+use App\Entity\SelectCategories;
+use App\Entity\SelectStatus;
+use Doctrine\ORM\EntityManagerInterface;
 
 require_once __DIR__ . '/../../legacy/Class/class.conges.php';
 
@@ -8,19 +11,18 @@ class AgentsPlanning {
 
     private $availables = array();
 
-    private $date, $start, $end, $service, $site, $category;
-
-    public function __construct($date, $start, $end, $service = null, $site = null, $category = null) {
-        $this->date = $date;
-        $this->start = $start;
-        $this->end = $end;
-        $this->service = $service;
-        $this->site = $site;
-        $this->category = $category;
-        $entityManager = $GLOBALS['entityManager'];
+    public function __construct(
+        private $date,
+        private $start,
+        private $end,
+        private $service,
+        private $site,
+        private $category,
+        private EntityManagerInterface $entityManager,
+    ) {
         $this->availables = ($service) ? 
-            $entityManager->getRepository(Agent::class)->findBy(['service' => $service]) :
-            $entityManager->getRepository(Agent::class)->findAll();
+            $this->entityManager->getRepository(Agent::class)->findBy(['service' => $service]) :
+            $this->entityManager->getRepository(Agent::class)->findAll();
     }
 
     public function getAvailables() {
@@ -53,8 +55,20 @@ class AgentsPlanning {
     // Keeps only the workers that belongs to the given category
     public function keepCategory($category) {
         if (!$category) { return; }
+
+        $categoryRepo = $this->entityManager->getRepository(SelectCategories::class)->findOneBy(['valeur' => $category]);
+        $categoryId = $categoryRepo ? $categoryRepo->getId() : 0;
+
+        $statuses = [];
+        $statusRepo = $this->entityManager->getRepository(SelectStatus::class)->findBy(['categorie' => $categoryId]);
+        if ($statusRepo) {
+            foreach($statusRepo as $status) {
+                $statuses[] = $status->getValue();
+            }
+        }
+
         foreach ($this->availables as $agent) {
-            if (!$agent->is_agent_status_in_category($category)) {
+            if (!in_array($agent->getStatus, $statuses)) {
                 $this->removeById($agent->getId());
             }
         }
