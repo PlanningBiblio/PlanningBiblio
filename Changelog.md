@@ -1,5 +1,25 @@
 # Changelog Planno
 
+## Version 26.04.17 (2026-12-11)
+
+### Fixes
+
+* MT55891: ICS import, fix a timezone error #1542
+* MT52797: Fix link to undo/redo JS files and disabled undo/redo actions on week page #1564
+* MT56213: Initialize dates in the conges table (issue #1557) #1568
+* MT56347: Fixes access to Ajax routes in anonymous connection #1569
+
+### Security / Dependencies
+
+* MT56161: Update dependencies #1561
+  * Update all composer dependencies, including:
+    * Update symfony/security-http from 7.4.14 to 7.4.24
+    * Update symfony/validator from 7.4.14 to 7.4.25
+    * Update symfony/http-client from 7.4.14 to 7.4.25
+    * Update symfony/config from 7.4.14 to 7.4.24
+    * Update symfony/routing from 7.4.13 to 7.4.24
+    * Update symfony/http-kernel from 7.4.14 to 7.4.25
+
 ## Version 26.04.16 (2026-11-27)
 
 ### Fixes
