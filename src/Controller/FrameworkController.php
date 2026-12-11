@@ -849,7 +849,7 @@ class FrameworkController extends BaseController
     }
 
     /**
-     * @Route ("/framework/copy/{id}", name="framework.copy_table", methods={"GET", "POST"})
+     * @Route ("/framework/copy", name="framework.copy_table", methods={"POST"})
      */
     public function copyTable (Request $request, Session $session){
 
