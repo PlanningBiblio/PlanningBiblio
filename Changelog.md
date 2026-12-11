@@ -1,5 +1,22 @@
 # Changelog Planno
 
+## Version 25.10.32 (2026-12-11)
+
+### Fixes
+
+* MT55891: ICS import, fix timezone errors
+* MT52797: Fix link to undo/redo JS files and disabled undo/redo actions on week page #1564
+
+### Security / Dependencies
+
+* MT56161: Update Symfony dependencies #1558
+  * Update symfony/security-http from 7.4.14 to 7.4.24
+  * Update symfony/validator from 7.4.14 to 7.4.25
+  * Update symfony/http-client from 7.4.14 to 7.4.25
+  * Update symfony/config from 7.4.14 to 7.4.24
+  * Update symfony/routing from 7.4.13 to 7.4.24
+  * Update symfony/http-kernel from 7.4.14 to 7.4.25
+
 ## Version 25.10.31 (2026-11-26)
 
 ### Fixes
