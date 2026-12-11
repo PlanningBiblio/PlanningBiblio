@@ -18,6 +18,15 @@ use ReflectionClass;
 class ControllerAuthorizationListener
 {
     private $anonymous_pages = array('', '/index', '/week', '/help');
+
+    // Read-only routes called by the planning page, allowed in anonymous mode
+    private $anonymous_routes = [
+        'ajax.sanitizehtml',
+        'planning.end_of_service.check',
+        'planning.hidden_tables.get',
+        'planning.refresh',
+    ];
+
     private Array $droits;
     private EntityManagerInterface $entityManager;
     private $permissions = array();
@@ -58,7 +67,7 @@ class ControllerAuthorizationListener
         $route = $event->getRequest()->attributes->get('_route');
 
         if ($_SESSION['oups']["Auth-Mode"] == 'Anonyme' ) {
-            if (in_array($page, $this->anonymous_pages)) {
+            if (in_array($page, $this->anonymous_pages) or in_array($route, $this->anonymous_routes)) {
                 return;
             }
             $this->triggerAccessDenied($event);
