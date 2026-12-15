@@ -1,5 +1,12 @@
 # Changelog Planno
 
+## Version 26.10.06 (2026-12-15)
+
+### Fixes
+
+* MT56366: Set default value to personnel::temps when the original value is not valid #1570
+* MT56376: Holiday::getValidLevel1Date returns null if is null in DB #1571
+
 ## Version 26.10.05 (2026-12-11)
 
 ### Enhancement
