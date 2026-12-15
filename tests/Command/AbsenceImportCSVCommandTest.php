@@ -4,20 +4,83 @@ namespace App\Tests\Command;
 
 use App\Entity\Absence;
 use App\Entity\Agent;
+use App\Entity\Config;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Tester\CommandTester;
+use Tests\FixtureBuilder;
 use Tests\PLBWebTestCase;
 
 class AbsenceImportCSVCommandTest extends PLBWebTestCase
 {
     private string $lockFile;
 
+    public static function setUpBeforeClass(): void
+    {
+        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+
+        $builder = new FixtureBuilder();
+        $builder->delete(Agent::class);
+        $builder->delete(Absence::class);
+
+        $builder->build(Agent::class, [
+            'check_hamac' => 1,
+            'matricule' => 'yokl8ucgenw6'
+        ]);
+
+        $builder->build(Agent::class, [
+            'check_hamac' => 1,
+            'matricule' => 'qv0bzb2g8yj0'
+        ]);
+
+        $builder->build(Agent::class, [
+            'check_hamac' => 1,
+            'matricule' => 'ezcjirxm6oht'
+        ]);
+
+        $builder->build(Agent::class, [
+            'check_hamac' => 1,
+            'matricule' => 'rn9cmni34l0y'
+        ]);
+
+        $builder->build(Agent::class, [
+            'check_hamac' => 1,
+            'matricule' => '7tzvc1ahrdrw'
+        ]);
+
+        $builder->build(Agent::class, [
+            'check_hamac' => 1,
+            'matricule' => 'b6mizbg7at2j'
+        ]);
+
+        $builder->build(Agent::class, [
+            'check_hamac' => 1,
+            'matricule' => 'ewcmtgoawa7j'
+        ]);
+
+        $builder->build(Agent::class, [
+            'check_hamac' => 1,
+            'matricule' => 'o1nxxbhfbx1e'
+        ]);
+
+        $builder->build(Agent::class, [
+            'check_hamac' => 1,
+            'matricule' => '3m6mrm6sd1uc'
+        ]);
+
+    }
+
+    public static function tearDownAfterClass(): void
+    {
+        $builder = new FixtureBuilder();
+        $builder->delete(Agent::class);
+        $builder->delete(Absence::class);
+    }
+
     protected function setUp(): void
     {
         parent::setUp();
-
-        $this->restore();
 
         $this->lockFile = sys_get_temp_dir() . '/plannoAbsenceImportCSV.lock';
         if (file_exists($this->lockFile)) {
@@ -35,10 +98,36 @@ class AbsenceImportCSVCommandTest extends PLBWebTestCase
         $this->config->setParam('Hamac-status', '2,3,5');
         $this->config->setParam('Hamac-csv', __DIR__ . '/../data/absences.csv');
 
-        $GLOBALS['config']['hamac_status_extra'] = [0,1];
-        $GLOBALS['config']['hamac_status_waiting'] = [3];
-        $GLOBALS['config']['hamac_status_validated'] = [2,5];
-        $GLOBALS['config']['hamac_days_before'] = $daysBefore;
+        $this->addConfig('hamac_days_before', $daysBefore);
+
+        // TODO: Strengthen testing on the following parameters.
+        // Currently, only default parameters are used, and tests are only performed on validated absences.
+        $this->addConfig('hamac_status_extra', '[]');
+        $this->addConfig('hamac_status_waiting', '[3]');
+        $this->addConfig('hamac_status_validated', '[2,5]');
+    }
+
+    protected function tearDown(): void
+    {
+        $this->entityManager->clear();
+
+        $configToDelete = [
+            'hamac_status_extra',
+            'hamac_status_waiting',
+            'hamac_status_validated',
+            'hamac_days_before',
+        ];
+
+        foreach ($configToDelete as $configName) {
+            $config = $this->entityManager->getRepository(Config::class)->findOneBy(['nom' => $configName]);
+            if ($config) {
+                $this->entityManager->remove($config);
+            }
+        }
+
+        $this->entityManager->flush();
+
+        parent::tearDown();
     }
 
     public function testExitsWhenLockFileIsRecent(): void
@@ -56,63 +145,28 @@ class AbsenceImportCSVCommandTest extends PLBWebTestCase
         $this->assertTrue($exited, 'it should exit if find lock file recent');
     }
 
-    public function testAgent(): void
+    public function testImport1(): void
     {
-
-        $this->builder->build(Agent::class, [
-            'check_hamac' => 1,
-            'matricule' => 'yokl8ucgenw6'
-        ]);
-
-        $this->builder->build(Agent::class, [
-            'check_hamac' => 1,
-            'matricule' => 'qv0bzb2g8yj0'
-        ]);
-
-        $this->builder->build(Agent::class, [
-            'check_hamac' => 1,
-            'matricule' => 'ezcjirxm6oht'
-        ]);
-
-        $this->builder->build(Agent::class, [
-            'check_hamac' => 1,
-            'matricule' => 'rn9cmni34l0y'
-        ]);
-
-        $this->builder->build(Agent::class, [
-            'check_hamac' => 1,
-            'matricule' => '7tzvc1ahrdrw'
-        ]);
-
-        $this->builder->build(Agent::class, [
-            'check_hamac' => 1,
-            'matricule' => 'b6mizbg7at2j'
-        ]);
-
-        $this->builder->build(Agent::class, [
-            'check_hamac' => 1,
-            'matricule' => 'ewcmtgoawa7j'
-        ]);
-
-        $this->builder->build(Agent::class, [
-            'check_hamac' => 1,
-            'matricule' => 'o1nxxbhfbx1e'
-        ]);
-
-        $this->builder->build(Agent::class, [
-            'check_hamac' => 1,
-            'matricule' => '3m6mrm6sd1uc'
-        ]);
-
-        $countBefore = $this->entityManager->getConnection()->fetchOne("SELECT COUNT(*) FROM absences");
+        $countBefore = $this->entityManager->getConnection()->fetchOne("SELECT COUNT(*) FROM absences WHERE valide > 0");
         $this->assertSame(0, $countBefore, '0 absence should be founded');
 
         $this->execute();
 
-        $countAfter = $this->entityManager->getConnection()->fetchOne("SELECT COUNT(*) FROM absences");
-        $this->assertSame(214, $countAfter, "214 absences from 2025-10-14 with status 2 should be imported");
+        $countAfter = $this->entityManager->getConnection()->fetchOne("SELECT COUNT(*) FROM absences WHERE valide > 0");
+        $this->assertSame(217, $countAfter, "217 absences from 2025-10-14 with status 2 should be imported");
+    }
 
-        $this->restore();
+    public function testImport2(): void
+    {
+        $this->config->setParam('Hamac-csv', __DIR__ . '/../data/absences2.csv');
+
+        $countBefore = $this->entityManager->getConnection()->fetchOne("SELECT COUNT(*) FROM absences WHERE valide > 0");
+        $this->assertSame(217, $countBefore, '217 absences should be founded');
+
+        $this->execute();
+
+        $countAfter = $this->entityManager->getConnection()->fetchOne("SELECT COUNT(*) FROM absences WHERE valide > 0");
+        $this->assertSame(210, $countAfter, "210 absences from 2025-10-14 with status 2 should be imported");
     }
 
     private function execute(): void

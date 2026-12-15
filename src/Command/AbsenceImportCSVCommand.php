@@ -45,9 +45,14 @@ class AbsenceImportCSVCommand extends Command
             include __DIR__ . '/../../custom_options.php';
         }
 
-        $status_extra = $config['hamac_status_extra'] ?? array();
-        $status_waiting = $config['hamac_status_waiting'] ?? array(3);
-        $status_validated = $config['hamac_status_validated'] ?? array(2,5);
+        $status_extra = $config['hamac_status_extra'] ?? [];
+        $status_waiting = $config['hamac_status_waiting'] ?? [3];
+        $status_validated = $config['hamac_status_validated'] ?? [2,5];
+
+        $status_extra = is_array($status_extra) ? $status_extra : json_decode($status_extra ?? '[]');
+        $status_waiting = is_array($status_waiting) ? $status_waiting : json_decode($status_waiting ?? '[3]');
+        $status_validated = is_array($status_validated) ? $status_validated : json_decode($status_validated ?? '[2,5]');
+
         // Days_before is used to remove entries that have been deleted from source file.
         // If null or false : deleted entries will not be removed. If interger >= 0 : entries with end upper than today minor the specified value will be deleted
         $days_before = $config['hamac_days_before'] ?? null;
@@ -238,11 +243,7 @@ class AbsenceImportCSVCommand extends Command
                     $this->log('Status = 9, absence supprimée, on passe à la ligne suivante dans le CSV', 'AbsenceImportCSV');
                 }
 
-                $absd = $this->entityManager->getRepository(Absence::class)->find($absences[$uid]->getId());
-
-                foreach ($absd as $elem) {
-                    $this->entityManager->remove($elem);
-                }
+                $this->entityManager->remove($absences[$uid]);
 
                 continue;
             }
@@ -375,16 +376,13 @@ class AbsenceImportCSVCommand extends Command
         // Remove entries deleted from source file
         foreach ($absences_db as $elem) {
             if (!in_array($elem, $absences_file)) {
-                $absd = $this->entityManager->getRepository(Absence::class)->findBy(['cal_name' => 'hamac', 'ical_key' => $elem]);
-                foreach ($absd as $a) {
-                    $this->entityManager->remove($a);
-                }
-
+                $this->entityManager->remove($absences[$elem]);
                 $this->log("Absence deleted from source file : $elem", 'AbsenceImportCSV');
             }
         }
 
-        $this->entityManager->flush();  
+        $this->entityManager->flush();
+
         // Unlock
         unlink($lockFile);
 
