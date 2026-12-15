@@ -788,10 +788,11 @@ class PlanningController extends BaseController
     /*
      * Récupère le message par défaut pour l'appel à disponibilité
      * Script appelé depuis la function JS appelDispo (public/js/planning.js)
-     * lors du clic sur le lien "Appel à disponibilité" dans le menu permettant de placer les agents
+     * lors du clic sur le lien "Appel à disponibilité" dans le menu permettant de placer les agents.
+     * Keep the post method to avoid the 414 error (URI Too Long / Request-URI Too Large).
      */
-    #[Route(path: '/planning/call-for-help/get-message', name: 'planning.call_for_help.get_message', methods: ['GET'])]
-    public function callForHelpGetMessage(Request $request): \Symfony\Component\HttpFoundation\Response
+    #[Route(path: '/planning/call-for-help/get-message', name: 'planning.call_for_help.get_message', methods: ['POST'])]
+    public function callForHelpGetMessage(Request $request): Response
     {
         $mail = [
             $this->config['Planning-AppelDispoSujet'],

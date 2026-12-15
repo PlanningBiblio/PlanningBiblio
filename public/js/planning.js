@@ -1120,7 +1120,7 @@ function appelDispo(site,siteNom,poste,posteNom,date,debut,fin,agents) {
   // Récupération du message par défaut depuis la config.
   $.ajax({
     url: url('planning/call-for-help/get-message'),
-    type: 'get',
+    type: 'post',
     dataType: "json",
     data: appelDispoData,
     success: function(result){
