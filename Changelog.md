@@ -1,5 +1,14 @@
 # Changelog Planno
 
+## Version 26.04.18 (2026-12-16)
+
+### Fixes
+
+* MT56366: Set default value to personnel::temps when the original value is not valid #1570
+* MT56376: Holiday::getValidLevel1Date returns null if is null in DB #1571
+* MT53386: Use the POST method for the route planning.call_for_help.get_message #1572
+* MT56381: Optimize app:absence:import-csv #1573
+
 ## Version 26.04.17 (2026-12-11)
 
 ### Fixes
