@@ -1,5 +1,12 @@
 # Changelog Planno
 
+## Version 26.10.07 (2026-12-16)
+
+### Fixes
+
+* MT53386: Use the POST method for the route planning.call_for_help.get_message #1572
+* MT56381: Optimize app:absence:import-csv #1573
+
 ## Version 26.10.06 (2026-12-15)
 
 ### Fixes
