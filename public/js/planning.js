@@ -27,7 +27,7 @@ $(document).ready(function(){
       site = $('input[name="site"]').val();
       CSRFSession = $('input[name="CSRFSession"]').val();
       params = '?date=' + date + '&site=' + site + '&CSRFToken=' + CSRFSession;
-      $('#model-selection').load('/modelform' + params);
+      $('#model-selection').load(url('modelform') + params);
       $('#import-model-modal').modal('show');
       return false;
     }
