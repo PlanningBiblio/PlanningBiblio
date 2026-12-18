@@ -297,3 +297,24 @@ $.ajax({
   }
 });
 ```
+
+## URLs
+
+Planno can be served under a subdirectory (e.g. `https://example.org/planno/`) or behind a reverse proxy using a path prefix. Never write absolute paths such as `/agent` in links, forms, redirections or AJAX requests: build URLs from the base path.
+
+* **Twig**: `asset()` or `path()`.
+  ```twig
+  <a href="{{ asset('agent') }}">...</a>
+  <form method="get" action="{{ path('holiday.accounts') }}">
+  <button onclick="window.location.href='{{ asset('framework') }}'">
+  ```
+* **JavaScript**: `url()` (`public/js/script.js`), which prefixes the path with the base path (hidden field `#baseURL` of `templates/base.html.twig`).
+  ```js
+  $.ajax({ url: url('planning/notes'), ... });
+  $('#model-selection').load(url('modelform') + params);
+  document.location.href = url('workinghour/add/') + id;
+  ```
+* **PHP controllers**: `$this->redirectToRoute('route.name')`. When an absolute URL is needed during a request (redirection to another server, URL to display), use `$request->getUriForPath('/path')`.
+* **Links used outside of the application** (emails, commands): use the stored URL, `$this->config['URL']` or `$config['URL']` in legacy code. It is the only use of this setting.
+
+`tests/CodingStandards/AbsolutePathsTest.php` fails when an absolute path is found in `templates` or `public/js`.
