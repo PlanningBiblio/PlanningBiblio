@@ -904,7 +904,7 @@ function verif_absences() {
   $.ajax({
     url: url('ajax/holiday-absence-control'),
     type: "get",
-    datatype: "json",
+    dataType: "json",
     data: {
       perso_ids: JSON.stringify(perso_ids),
       id: id,
@@ -917,7 +917,6 @@ function verif_absences() {
     },
     async: false,
     success: function(result){
-      result=JSON.parse(result);
       var admin = result['admin'];
 
       // Contrôle si d'autres absences sont enregistrées

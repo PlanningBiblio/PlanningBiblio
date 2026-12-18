@@ -305,7 +305,7 @@ function plHebdoVerifForm(form) {
       }
     },
     error: function(result){
-      stackAlert(result.responseText, 'error');
+      stackAlert(ajaxErrorMessage(result), 'error');
       retour = false;
     }
   });

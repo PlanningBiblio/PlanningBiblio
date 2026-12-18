@@ -80,7 +80,7 @@ function supprimeTableau(tableau){
         window.location.href = url('framework');
       },
       error: function(result){
-        stackAlert('Une erreur est survenue lors de la suppression du tableau "%nom%"\n' + result.responseText, 'error', undefined, undefined, {'nom' : nom});
+        stackAlert('Une erreur est survenue lors de la suppression du tableau "%nom%"\n' + ajaxErrorMessage(result), 'error', undefined, undefined, {'nom' : nom});
       }
     });
   }
@@ -192,7 +192,7 @@ function tableauxInfos(){
       }
     },
     error: function(result){
-      stackAlert('Une erreur est survenue lors de la modification des informations\n' + result.responseText, 'error');
+      stackAlert('Une erreur est survenue lors de la modification des informations\n' + ajaxErrorMessage(result), 'error');
     }
   });
 }
