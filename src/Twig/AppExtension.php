@@ -5,6 +5,7 @@ namespace App\Twig;
 use App\Planno\Helper\HolidayHelper;
 use App\Planno\Helper\HourHelper;
 use App\Service\AbsenceReasonLabel;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFilter;
@@ -21,7 +22,18 @@ class AppExtension extends AbstractExtension
     public function __construct(
         private AbsenceReasonLabel $absenceReasonLabel,
         private ?TranslatorInterface $translator = null,
+        private ?RequestStack $requestStack = null,
     ) {
+    }
+
+    /**
+     * URL of the application for the current request (scheme, host and base path)
+     */
+    private function currentBaseUrl(): string
+    {
+        $request = $this->requestStack?->getCurrentRequest();
+
+        return $request ? $request->getUriForPath('') : '';
     }
 
     /**
@@ -242,25 +254,25 @@ class AppExtension extends AbstractExtension
 
     public function itemIsActive($itemUrl, $requestedUrl, $session): bool
     {
-        $config = $GLOBALS['config'];
-        $url = $config['URL'] . '/' . $itemUrl;
+        $baseUrl = $this->currentBaseUrl();
+        $url = $baseUrl . '/' . $itemUrl;
         $site = $session->get('site');
 
         // Handle Planning's menu
 
         // If URL ends with a date or /week check site 
         if (preg_match('/([0-9]+)(\/[0-9]{4}((-[0-9]{2}){2})|\/week)/', $requestedUrl)) {
-            return $url === ($config['URL'] . '/' . $site);
+            return $url === ($baseUrl . '/' . $site);
         }
 
         // If URL ends with site number
-            if (preg_match('/(.+)(\/[0-9]{1})/', $requestedUrl, $match) and $match[1]===$config['URL']) {
+            if (preg_match('/(.+)(\/[0-9]{1})/', $requestedUrl, $match) and $match[1]===$baseUrl) {
             return $url === $requestedUrl;
         }
 
         // if URL empty
-        if ($requestedUrl===($config['URL'] . '/')) {
-            return $url === ($config['URL'] . '/' . $site);
+        if ($requestedUrl===($baseUrl . '/')) {
+            return $url === ($baseUrl . '/' . $site);
         }
 
         // Specific case for /absence/add
@@ -275,12 +287,12 @@ class AppExtension extends AbstractExtension
 
         // Specific case for /holiday-info/add
         if (preg_match('/holiday-info\/add/', $requestedUrl)) {
-            return $url === ($config['URL'] . '/holiday-info');
+            return $url === ($baseUrl . '/holiday-info');
         }
 
         // Specific case for /holiday?recup=1
         if (preg_match('/holiday\?recup=1/', $requestedUrl)) {
-            return $url === ($config['URL'] . '/holiday/?recup=1') ;
+            return $url === ($baseUrl . '/holiday/?recup=1') ;
         }
 
         // Find the level-up URL for all routes ending in 'add' or in any number for edit
@@ -297,18 +309,18 @@ class AppExtension extends AbstractExtension
 
     public function menuIsActive($menu, $requested_url): bool
     {
-        $config = $GLOBALS['config'];
+        $baseUrl = $this->currentBaseUrl();
 
         // Handle Planning's menu
         if (empty($menu)) {
 
             (preg_match('/^([^?]*)/', $requested_url, $match));
-            $uri = substr($match[0], strlen($config['URL']));
+            $uri = substr($match[0], strlen($baseUrl));
 
             return (bool) preg_match('/^(\/([0-9]+\/)?[0-9]{4}(-[0-9]{2}){2}|\/week|\/|\/[0-9]+)$/', $uri);
         }
 
-        if(strpos($requested_url, "{$config['URL']}/$menu") !== false){
+        if(strpos($requested_url, "{$baseUrl}/$menu") !== false){
             return true;
         }
 
@@ -320,7 +332,7 @@ class AppExtension extends AbstractExtension
                 'workinghour', 'config', 'detached', 'notification');
 
             foreach ($admin_pages as $page) {
-                if(strpos($requested_url, "{$config['URL']}/$page") !== false){
+                if(strpos($requested_url, "{$baseUrl}/$page") !== false){
                     return true;
                 }
             }

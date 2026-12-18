@@ -6,7 +6,7 @@
 
 use App\Entity\Agent;
 
-function authCAS($logger): string
+function authCAS($logger, string $serviceUrl): string
 {
     $config = $GLOBALS['config'];
 
@@ -28,7 +28,7 @@ function authCAS($logger): string
         phpCAS::setNoCasServerValidation();
     }
 
-    phpCAS::setFixedServiceURL($config['URL']);
+    phpCAS::setFixedServiceURL($serviceUrl);
 
     phpCAS::forceAuthentication();
 
