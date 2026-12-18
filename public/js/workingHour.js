@@ -305,7 +305,7 @@ function plHebdoVerifForm(form) {
       }
     },
     error: function(result){
-      stackAlert(result.responseText, 'error');
+      stackAlert(ajaxErrorMessage(result), 'error');
       retour = false;
     }
   });
@@ -419,7 +419,7 @@ $(function(){
       return false;
     }
     const queryString = window.location.search;
-    document.location.href="/workinghour/add/" + this.value + queryString;
+    document.location.href = url('workinghour/add/') + this.value + queryString;
   });
 
   $("#select_number_of_weeks").change(function() {

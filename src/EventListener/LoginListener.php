@@ -20,17 +20,18 @@ class LoginListener
 
     public function onKernelRequest(RequestEvent $event): void
     {
-        $route = $event->getRequest()->getPathInfo();
+        $request = $event->getRequest();
+
+        $route = $request->getPathInfo();
         $route = ltrim($route, '/');
 
-        $session = $event->getRequest()->getSession();
+        $session = $request->getSession();
 
         $config = $this->entityManager->getRepository(Config::class);
-        $url = $config->findOneBy(array('nom' => 'URL'))->getValue();
 
         // Prevent user accessing to login page if he is already authenticated
         if (!empty($session->get('loginId')) and $route == 'login') {
-            $event->setResponse(new RedirectResponse($url));
+            $event->setResponse(new RedirectResponse($request->getUriForPath('/')));
         }
 
         // Redirect to the login page if there is no session
@@ -49,6 +50,13 @@ class LoginListener
 
         // Redirect to the login page if there is no session
         if (empty($session->get('loginId'))) {
+
+            // AJAX requests are not redirected: the login page would be
+            // received by the JavaScript code as a successful HTML response
+            if ($event->getRequest()->isXmlHttpRequest()) {
+                $event->setResponse(new Response('', Response::HTTP_UNAUTHORIZED));
+                return;
+            }
 
             $routeParams = array();
 
@@ -77,7 +85,7 @@ class LoginListener
 
             $routeParams = !empty($routeParams) ? '?' . implode('&', $routeParams) : null;
 
-            $event->setResponse(new RedirectResponse($url . '/login' . $routeParams));
+            $event->setResponse(new RedirectResponse($request->getUriForPath('/login' . $routeParams)));
         }
     }
 }

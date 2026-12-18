@@ -24,7 +24,7 @@ class AuthorizationsController extends BaseController
     {
         $error = $this->redirectCAS($request, $logger);
 
-        if ($return = $this->checkLoginAttempts()) {
+        if ($return = $this->checkLoginAttempts($request)) {
             return new Response($return, 403);
         }
 
@@ -65,7 +65,7 @@ class AuthorizationsController extends BaseController
     {
         $this->redirectCAS($request, $logger);
 
-        if ($return = $this->checkLoginAttempts()) {
+        if ($return = $this->checkLoginAttempts($request)) {
             return new Response($return, 403);
         }
 
@@ -128,7 +128,7 @@ class AuthorizationsController extends BaseController
 
         if ($auth) {
             // Log login and client IP if success login.
-            loginSuccess($login, $CSRFToken);
+            loginSuccess($login, $CSRFToken, $this->clientIp($request));
 
             $user = $this->entityManager->getRepository(Agent::class)->findOneByLogin($login);
             if ($user) {
@@ -142,12 +142,12 @@ class AuthorizationsController extends BaseController
                 $db = new \db();
                 $db->CSRFToken = $CSRFToken;
                 $db->update('personnel', ['last_login' => date('Y-m-d H:i:s')], ['id' => $user->getId()]);
-                return $this->redirect($this->config('URL') . "/$redirect_url");
+                return $this->redirect($request->getUriForPath("/$redirect_url"));
             } else {
                 $error = "unknown_user";
             }
         } else {
-            loginFailed($login, $CSRFToken);
+            loginFailed($login, $CSRFToken, $this->clientIp($request));
             $error = 'login_failed';
         }
 
@@ -189,7 +189,7 @@ class AuthorizationsController extends BaseController
             $oidc->logout($request);
         }
 
-        return $this->redirect($this->config('URL') . "/login$authArgs");
+        return $this->redirect($request->getUriForPath("/login$authArgs"));
     }
 
     #[Route(path: '/access-denied', name: 'access-denied', methods: ['GET'])]
@@ -234,11 +234,21 @@ class AuthorizationsController extends BaseController
     }
 
     /**
+     * IP address of the client. Behind a reverse proxy, it is read from the
+     * X-Forwarded-For header only if the proxy is trusted (TRUSTED_PROXIES,
+     * see config/packages/framework.yaml).
+     */
+    private function clientIp(Request $request): string
+    {
+        return $request->getClientIp() ?? 'Unknown';
+    }
+
+    /**
      * Returns the "Forbidden" view if the IP address or account is blocked.
      */
-    private function checkLoginAttempts(): string|false
+    private function checkLoginAttempts(Request $request): string|false
     {
-        $ipAddress = $_SERVER['REMOTE_ADDR'] ?? 'Unknown';
+        $ipAddress = $this->clientIp($request);
         $minutes = $this->config['IPBlocker-Wait'];
         $waitSince = new DateTimeImmutable("- $minutes minutes");
 
@@ -270,7 +280,7 @@ class AuthorizationsController extends BaseController
             // Once authenticated, it checks if the login exists.
             // If yes, it create the session and log the action.
             if (preg_match('/^CAS/', $this->config['Auth-Mode'])) {
-                $login = authCAS($logger);
+                $login = authCAS($logger, $request->getUriForPath(''));
 
             // OpenID Connect
             } elseif (preg_match('/^OpenIDConnect/', $this->config['Auth-Mode'])) {
@@ -303,7 +313,7 @@ class AuthorizationsController extends BaseController
             $_SESSION['oups']['CSRFToken'] = $CSRFToken;
 
             // Log cient's login and IP.
-            loginSuccess($login, $CSRFToken);
+            loginSuccess($login, $CSRFToken, $this->clientIp($request));
 
             // Update last_login field.
             $db = new \db();
@@ -311,7 +321,7 @@ class AuthorizationsController extends BaseController
             $db->update('personnel', ['last_login' => date('Y-m-d H:i:s')], ['id' => $user->getId()]);
 
             // Redirect
-            header('Location: ' . $this->config('URL') . "/$redirURL");
+            header('Location: ' . $request->getUriForPath("/$redirURL"));
             exit;
         }
 

@@ -30,4 +30,9 @@ class IPBlocker
     {
         return $this->id;
     }
+
+    public function getIp(): ?string
+    {
+        return $this->ip;
+    }
 }

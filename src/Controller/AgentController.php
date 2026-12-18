@@ -1552,7 +1552,7 @@ class AgentController extends BaseController
         $this->entityManager->persist($agent);
         $this->entityManager->flush();
 
-        $url = $this->config['URL'] . '/ical?id=' . $id . '&code=' . $newCode;
+        $url = $request->getUriForPath('/ical?id=' . $id . '&code=' . $newCode);
 
         return new Response(json_encode(['url' => $url]));
     }

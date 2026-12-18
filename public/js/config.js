@@ -110,7 +110,7 @@ function mailtest() {
       }
     },
     error: function(result){
-        stackAlert('Une erreur est survenue lors de l\'envoi du mail.\n' + result.responseText, 'error');
+        stackAlert('Une erreur est survenue lors de l\'envoi du mail.\n' + ajaxErrorMessage(result), 'error');
     }
   });
 }

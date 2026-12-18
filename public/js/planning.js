@@ -27,7 +27,7 @@ $(document).ready(function(){
       site = $('input[name="site"]').val();
       CSRFSession = $('input[name="CSRFSession"]').val();
       params = '?date=' + date + '&site=' + site + '&CSRFToken=' + CSRFSession;
-      $('#model-selection').load('/modelform' + params);
+      $('#model-selection').load(url('modelform') + params);
       $('#import-model-modal').modal('show');
       return false;
     }
@@ -88,7 +88,7 @@ $(document).ready(function(){
         }
       },
       error: function(jqXHR, textStatus, errorThrown){
-        stackAlert(result.responseText, 'error');
+        stackAlert(ajaxErrorMessage(jqXHR), 'error');
       }
     });
   };
@@ -136,7 +136,7 @@ $(document).ready(function(){
         afficheTableauxDiv();
       },
       error: function(result){
-	      stackAlert(result.responseText, 'error');
+	      stackAlert(ajaxErrorMessage(result), 'error');
       }
     });
   }
@@ -505,7 +505,7 @@ $(function() {
       },
 
       error: function(result){
-        stackAlert('Impossible d\'afficher le menu des agents.\n' + result.responseText, 'error');
+        stackAlert('Impossible d\'afficher le menu des agents.\n' + ajaxErrorMessage(result), 'error');
       }
     });
     return false ;
@@ -1157,7 +1157,7 @@ function appelDispo(site,siteNom,poste,posteNom,date,debut,fin,agents) {
     },
 
     error: function(result) {
-      stackAlert(result.responseText, 'error');
+      stackAlert(ajaxErrorMessage(result), 'error');
     }
   });
 }
@@ -1573,12 +1573,15 @@ function planningNotifications(date, site, CSRFToken) {
     success: function(result) {
     },
     error: function(result) {
-      stackAlert(result.responseText, 'error');
+      stackAlert(ajaxErrorMessage(result), 'error');
     }
   });
 }
 
 // refresh_poste : Actualise le planning en cas de modification
+// The error is displayed only once while the refresh keeps failing.
+var refresh_poste_failed = false;
+
 function refresh_poste() {
   if($('#planning-data').attr('data-verrou') == 0) {
     return false;
@@ -1595,6 +1598,8 @@ function refresh_poste() {
       },
   
       success: function(result) {
+        refresh_poste_failed = false;
+
         if (validation && result != validation) {
           window.location.reload(false);
         } else {
@@ -1603,7 +1608,10 @@ function refresh_poste() {
       },
 
       error: function(result) {
-        stackAlert(result.responseText, 'error');
+        if (!refresh_poste_failed) {
+          stackAlert(ajaxErrorMessage(result), 'error');
+          refresh_poste_failed = true;
+        }
         setTimeout('refresh_poste()', 30000);
     }
   });

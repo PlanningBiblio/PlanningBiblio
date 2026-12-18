@@ -309,7 +309,7 @@ function refreshAbsenceDocumentList(id) {
                 for (const doc of docs) {
                     const docDiv = docTemplate.content.firstElementChild.cloneNode(true);
                     docDiv.id = `document_${doc.id}`;
-                    docDiv.querySelector('a').href = `/absences/document/${doc.id}`;
+                    docDiv.querySelector('a').href = url(`absences/document/${doc.id}`);
                     docDiv.querySelector('a').innerText = doc.filename;
                     docDiv.querySelector('button').addEventListener('click', () => { deleteAbsenceDocument(doc.id); });
                     listDiv.append(docDiv);
@@ -447,7 +447,7 @@ function resetICSURL(id, nom)
         stackAlert('L\'URL du calendrier a été réinitialisée avec succès');
       },
       error: function(result){
-        stackAlert('Une erreur est survenue lors de la réinitialisation de l\'URL \n' + result.responseText, 'error');
+        stackAlert('Une erreur est survenue lors de la réinitialisation de l\'URL \n' + ajaxErrorMessage(result), 'error');
       }
     });
   }
@@ -493,9 +493,9 @@ function updateAgentsList(me,select_id){
   $.ajax({
     url: url('agent/update-list'),
     type: "get",
+    dataType: "json",
     data: "deleted="+deleted,
     success: function(result){
-      result=JSON.parse(result);
       $("#"+select_id).html("<option value='0'>Tous</option>");
       for(key in result){
         $('#' + select_id).append('<option value="' + result[key]['id'] + '">' + result[key]['nom'] + ' ' + result[key]['prenom'] + '</option>');

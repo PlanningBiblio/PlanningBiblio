@@ -1011,7 +1011,6 @@ class AbsenceController extends BaseController
 
         list($hre_debut, $hre_fin) = HourHelper::StartEndFromRequest($request);
 
-        $baseurl = $this->config('URL');
 
         // Absence with several agents.
         $perso_ids = $request->request->all('perso_ids');

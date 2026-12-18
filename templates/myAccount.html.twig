@@ -185,10 +185,10 @@
         <p>
           <ul>
             <li>Agenda des plages de service public : 
-              <span id='urlIcs'><a style="color:#29495C;" href='{{ config('URL') }}{{ ics }}'>{{ config('URL') }}{{ ics }}</a></span>
+              <span id='urlIcs'><a style="color:#29495C;" href='{{ app.request.getUriForPath(ics) }}'>{{ app.request.getUriForPath(ics) }}</a></span>
             </li>
             <li>Agenda des plages de service public et des absences : 
-              <span id='urlIcsWithAbsences'><a style="color:#29495C;" href='{{ config('URL') }}{{ ics }}&absences=1'>{{ config('URL') }}{{ ics }}&absences=1</a></span>
+              <span id='urlIcsWithAbsences'><a style="color:#29495C;" href='{{ app.request.getUriForPath(ics) }}&absences=1'>{{ app.request.getUriForPath(ics) }}&absences=1</a></span>
             </li>
           </ul>
           {% if config('ICS-Code') %}

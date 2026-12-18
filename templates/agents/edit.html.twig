@@ -37,7 +37,7 @@
               $('#login').addClass('is-invalid');
               tabs.addClass('disabled');
             }
-            if (xhr.responseText == 'invalid') {
+            else if (xhr.responseText == 'invalid') {
               feedback.text(Translator.trans('The login is invalid.'));
               $('#login').addClass('is-invalid');
               tabs.addClass('disabled');
@@ -107,7 +107,7 @@
 
       {% if can_manage_agent %}
         <li class="nav-item ms-auto" role="button">
-          <button class="nav-link" onclick="window.location.href='/agent'" id="cancel-tab" type="button">
+          <button class="nav-link" onclick="window.location.href='{{ asset("agent") }}'" id="cancel-tab" type="button">
             {% trans %}Cancel{% endtrans %}
           </button>
         </li>
@@ -118,7 +118,7 @@
         </li>
       {% else %}
         <li class="nav-item ms-auto" role="button">
-          <button class="nav-link" onclick="window.location.href='/agent'" id="cancel-tab" type="button">
+          <button class="nav-link" onclick="window.location.href='{{ asset("agent") }}'" id="cancel-tab" type="button">
             {% trans %}Cancel{% endtrans %}
           </button>
         </li>
@@ -230,12 +230,12 @@
             {% if id and exportIcsUrl %}
               <tr>
                 <td style="padding-top: 20px;">Agenda Planno des plages de service public</td>
-                <td style="padding-top: 20px;" id="urlIcs"><a href="{{ config('URL') }}{{ exportIcsUrl }}">{{ config('URL') }}{{ exportIcsUrl }}</a></td>
+                <td style="padding-top: 20px;" id="urlIcs"><a href="{{ app.request.getUriForPath(exportIcsUrl) }}">{{ app.request.getUriForPath(exportIcsUrl) }}</a></td>
               </tr>
 
               <tr>
                 <td>Agenda Planno des plages de service public et des absences</td>
-                <td id="urlIcsWithAbsences"><a href="{{ config('URL') }}{{ exportIcsUrl }}&absences=1">{{ config('URL') }}{{ exportIcsUrl }}&absences=1</a></td>
+                <td id="urlIcsWithAbsences"><a href="{{ app.request.getUriForPath(exportIcsUrl) }}&absences=1">{{ app.request.getUriForPath(exportIcsUrl) }}&absences=1</a></td>
               </tr>
 
               {% if config('ICS-Code') %}

@@ -276,3 +276,45 @@ This needs to be run every time new translation messages are added to files. It 
 * Classes of the `<th>`: `dataTableNoSort`, `dataTableHide`, `dataTableDate`, `dataTableDateFR`, `dataTableDateFR-fin`, `dataTableHeureFR`, `clear-string`.
 * Dates: when the template has the raw value, prefer a `data-order` attribute on the cell (e.g. `<td data-order="{{ start | date('Y-m-d') }}">{{ start | date('d/m/Y') }}</td>`) to a `dataTableDateFR` class on the header: the sort does not depend on the displayed format.
 * The full documentation is at the top of `public/js/datatables-init.js`; the sort functions of the `dataTable…FR` classes are in `public/js/dataTables.sort.js`.
+
+## AJAX errors
+
+* In the `error` callbacks, never display `jqXHR.responseText` directly: use `ajaxErrorMessage(jqXHR)` (`public/js/CJScript.js`).
+* It returns the message sent by the server when it is plain text, a generic translated message when the response is an HTML page or is empty (the response is then logged in the browser console), and a "session expired" message on HTTP 401 (`LoginListener` returns 401 to AJAX requests without session).
+* On the server side, return errors as a short plain text message with an error status code (4xx, 5xx), never with status 200.
+* For JSON responses, use `dataType: 'json'` rather than `JSON.parse()`: invalid responses then go to the `error` callback.
+
+```js
+$.ajax({
+  url: url('planning/notes'),
+  type: 'post',
+  dataType: 'json',
+  data: {...},
+  success: function(result) {...},
+  error: function(jqXHR) {
+    stackAlert(ajaxErrorMessage(jqXHR), 'error');
+    // or with a context: stackAlert('Une erreur est survenue lors de l\'enregistrement.\n' + ajaxErrorMessage(jqXHR), 'error');
+  }
+});
+```
+
+## URLs
+
+Planno can be served under a subdirectory (e.g. `https://example.org/planno/`) or behind a reverse proxy using a path prefix. Never write absolute paths such as `/agent` in links, forms, redirections or AJAX requests: build URLs from the base path.
+
+* **Twig**: `asset()` or `path()`.
+  ```twig
+  <a href="{{ asset('agent') }}">...</a>
+  <form method="get" action="{{ path('holiday.accounts') }}">
+  <button onclick="window.location.href='{{ asset('framework') }}'">
+  ```
+* **JavaScript**: `url()` (`public/js/script.js`), which prefixes the path with the base path (hidden field `#baseURL` of `templates/base.html.twig`).
+  ```js
+  $.ajax({ url: url('planning/notes'), ... });
+  $('#model-selection').load(url('modelform') + params);
+  document.location.href = url('workinghour/add/') + id;
+  ```
+* **PHP controllers**: `$this->redirectToRoute('route.name')`. When an absolute URL is needed during a request (redirection to another server, URL to display), use `$request->getUriForPath('/path')`.
+* **Links used outside of the application** (emails, commands): use the stored URL, `$this->config['URL']` or `$config['URL']` in legacy code. It is the only use of this setting.
+
+`tests/CodingStandards/AbsolutePathsTest.php` fails when an absolute path is found in `templates` or `public/js`.
