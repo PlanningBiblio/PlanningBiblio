@@ -24,7 +24,7 @@ class AuthorizationsController extends BaseController
     {
         $error = $this->redirectCAS($request, $logger);
 
-        if ($return = $this->checkLoginAttempts()) {
+        if ($return = $this->checkLoginAttempts($request)) {
             return new Response($return, 403);
         }
 
@@ -65,7 +65,7 @@ class AuthorizationsController extends BaseController
     {
         $this->redirectCAS($request, $logger);
 
-        if ($return = $this->checkLoginAttempts()) {
+        if ($return = $this->checkLoginAttempts($request)) {
             return new Response($return, 403);
         }
 
@@ -128,7 +128,7 @@ class AuthorizationsController extends BaseController
 
         if ($auth) {
             // Log login and client IP if success login.
-            loginSuccess($login, $CSRFToken);
+            loginSuccess($login, $CSRFToken, $this->clientIp($request));
 
             $user = $this->entityManager->getRepository(Agent::class)->findOneByLogin($login);
             if ($user) {
@@ -147,7 +147,7 @@ class AuthorizationsController extends BaseController
                 $error = "unknown_user";
             }
         } else {
-            loginFailed($login, $CSRFToken);
+            loginFailed($login, $CSRFToken, $this->clientIp($request));
             $error = 'login_failed';
         }
 
@@ -234,11 +234,21 @@ class AuthorizationsController extends BaseController
     }
 
     /**
+     * IP address of the client. Behind a reverse proxy, it is read from the
+     * X-Forwarded-For header only if the proxy is trusted (TRUSTED_PROXIES,
+     * see config/packages/framework.yaml).
+     */
+    private function clientIp(Request $request): string
+    {
+        return $request->getClientIp() ?? 'Unknown';
+    }
+
+    /**
      * Returns the "Forbidden" view if the IP address or account is blocked.
      */
-    private function checkLoginAttempts(): string|false
+    private function checkLoginAttempts(Request $request): string|false
     {
-        $ipAddress = $_SERVER['REMOTE_ADDR'] ?? 'Unknown';
+        $ipAddress = $this->clientIp($request);
         $minutes = $this->config['IPBlocker-Wait'];
         $waitSince = new DateTimeImmutable("- $minutes minutes");
 
@@ -303,7 +313,7 @@ class AuthorizationsController extends BaseController
             $_SESSION['oups']['CSRFToken'] = $CSRFToken;
 
             // Log cient's login and IP.
-            loginSuccess($login, $CSRFToken);
+            loginSuccess($login, $CSRFToken, $this->clientIp($request));
 
             // Update last_login field.
             $db = new \db();
