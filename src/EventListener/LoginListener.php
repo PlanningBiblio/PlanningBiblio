@@ -50,6 +50,13 @@ class LoginListener
         // Redirect to the login page if there is no session
         if (empty($session->get('loginId'))) {
 
+            // AJAX requests are not redirected: the login page would be
+            // received by the JavaScript code as a successful HTML response
+            if ($event->getRequest()->isXmlHttpRequest()) {
+                $event->setResponse(new Response('', Response::HTTP_UNAUTHORIZED));
+                return;
+            }
+
             $routeParams = array();
 
             // SSO ticket
