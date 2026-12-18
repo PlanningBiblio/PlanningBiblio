@@ -9,6 +9,10 @@ framework:
     trusted_proxies: '%env(default::TRUSTED_PROXIES)%'
     trusted_headers: ['x-forwarded-for', 'x-forwarded-host', 'x-forwarded-proto', 'x-forwarded-port', 'x-forwarded-prefix']
 
+    # Allowed host names (TRUSTED_HOSTS in .env.local, regular expressions separated by commas).
+    # Without TRUSTED_HOSTS, all the host names are allowed.
+    trusted_hosts: '%env(default::TRUSTED_HOSTS)%'
+
     annotations:
         enabled: false
 
