@@ -922,3 +922,18 @@ msgstr "Information messages"
 
 msgid "List of skills"
 msgstr "List of skills"
+
+msgid "My account"
+msgstr "My account"
+
+msgid "Absence blocking"
+msgstr "Absence blocking"
+
+msgid "Import absences in CSV format"
+msgstr "Import absences in CSV format"
+
+msgid "Planning templates"
+msgstr "Planning templates"
+
+msgid "Template edition"
+msgstr "Template edition"

@@ -21,7 +21,10 @@ class AbsenceBlockController extends BaseController
                 array('start' => 'ASC', 'end' => 'ASC'),
             );
 
-        $this->templateParams( array('block' => $blocks) );
+        $this->templateParams([
+            'block' => $blocks,
+            'title' => 'Absence blocking',
+        ]);
 
         return $this->output('absenceBlock/index.html.twig');
     }
@@ -29,12 +32,13 @@ class AbsenceBlockController extends BaseController
     #[Route("/absence/block/add", name: "absence.block.add", methods: ["GET"])]
     public function add(Request $request)
     {
-        $this->templateParams(array(
+        $this->templateParams([
             'id'    => null,
             'start' => null,
             'end'   => null,
             'text'  => null,
-        ));
+            'title' => 'Absence blocking',
+        ]);
 
         return $this->output('absenceBlock/edit.html.twig');
     }
@@ -46,12 +50,13 @@ class AbsenceBlockController extends BaseController
 
         $block = $this->entityManager->getRepository(AbsenceBlock::class)->find($id);
 
-        $this->templateParams(array(
+        $this->templateParams([
             'id'    => $id,
             'start' => date_format($block->getStart(), "d/m/Y"),
             'end'   => date_format($block->getEnd(), "d/m/Y"),
-            'text'  => $block->getComment()
-        ));
+            'text'  => $block->getComment(),
+            'title' => 'Absence blocking',
+        ]);
 
         return $this->output('absenceBlock/edit.html.twig');
     }

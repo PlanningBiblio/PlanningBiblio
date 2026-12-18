@@ -98,9 +98,11 @@ class BaseController extends AbstractController
         return $this;
     }
 
-    protected function output($templateName)
+    protected function output($templateName, $templateParams = [])
     {
-        return $this->render($templateName, $this->templateParams);
+        $templateParams = array_merge($this->templateParams, $templateParams);
+
+        return $this->render($templateName, $templateParams);
     }
 
     protected function config($key, $value = null)

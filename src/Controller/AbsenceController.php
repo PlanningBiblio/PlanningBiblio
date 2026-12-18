@@ -192,7 +192,7 @@ class AbsenceController extends BaseController
             return $this->output('access-denied.html.twig');
         }
 
-        return $this->output('absences/import.html.twig');
+        return $this->output('absences/import.html.twig', ['title' => 'Import absences in CSV format']);
     }
 
     #[Route(path: '/absence/import', name: 'absence.import.process_file', methods: ['POST'])]

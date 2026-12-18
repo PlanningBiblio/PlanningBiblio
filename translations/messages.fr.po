@@ -922,3 +922,18 @@ msgstr "Messages d'informations"
 
 msgid "List of skills"
 msgstr "Liste des activités"
+
+msgid "My account"
+msgstr "Mon compte"
+
+msgid "Absence blocking"
+msgstr "Blocage d'absences"
+
+msgid "Import absences in CSV format"
+msgstr "Importer des absences au format CSV"
+
+msgid "Planning templates"
+msgstr "Modèles de planning"
+
+msgid "Template edition"
+msgstr "Modification du modèle"
