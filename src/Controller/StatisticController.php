@@ -31,7 +31,6 @@ include_once __DIR__ . '/../../legacy/Class/class.personnel.php';
 
 class StatisticController extends BaseController
 {
-
     #[Route(path: '/statistics/agent', name: 'statistics.agent', methods: ['GET', 'POST'])]
     #[Route(path: '/statistics/service', name: 'statistics.service', methods: ['GET', 'POST'])]
     #[Route(path: '/statistics/status', name: 'statistics.status', methods: ['GET', 'POST'])]
@@ -150,12 +149,12 @@ class StatisticController extends BaseController
         // Service and Status data
         if (in_array($type, ['service', 'status'])) {
 
-            $table = match($type) { 
+            $table = match($type) {
                 'service' => 'select_services',
                 'status' => 'select_statuts',
             };
 
-            $field = match($type) { 
+            $field = match($type) {
                 'service' => 'service',
                 'status' => 'statut',
             };
@@ -441,7 +440,7 @@ class StatisticController extends BaseController
                 }
             }
 
-            // Remove the blanks 
+            // Remove the blanks
             foreach ($tab as $key => $value) {
                 if (empty($value[0])) {
                     unset($tab[$key]);
@@ -449,7 +448,7 @@ class StatisticController extends BaseController
             }
 
             sort($heures_tab_global);
-    
+
             if ($type == 'agent') {
                 // Remove agents who are never selected and not in selected sites
                 if ($this->config('Multisites-nombre') > 1) {
@@ -460,7 +459,7 @@ class StatisticController extends BaseController
                         }
                     }
                 }
-    
+
                 // Agents who are never selected (for export)
                 $neverSelected = array();
                 foreach ($tab as $elem) {
@@ -468,22 +467,22 @@ class StatisticController extends BaseController
                         $neverSelected[] = $elem[0];
                     }
                 }
-    
+
                 // passage en session du tableau pour le fichier export.php
                 $session->set('statisticsTab', array_merge($tab, array('neverSelected' => $neverSelected)));
-    
+
             } else {
                 // passage en session du tableau pour le fichier export.php
                 $session->set('statisticsTab', $tab);
             }
-    
+
             foreach ($tab as $key => $value) {
                 // Calcul des moyennes
                 $hebdo = \statistiques::average($value[2], $debut, $fin);
-    
+
                 $tab[$key][2] = heure4($value[2]);
                 $tab[$key]['hebdo'] = heure4($hebdo);
-    
+
                 if ($nbSites > 1) {
                     for ($i = 1; $i <= $nbSites; $i++) {
                         if ($value["sites"][$i]) {
@@ -494,39 +493,39 @@ class StatisticController extends BaseController
                         $tab[$key]["site_hebdo"][$i] = heure4($hebdo);
                     }
                 }
-    
+
                 foreach ($tab[$key][1] as &$poste) {
                     $site = null;
-    
+
                     if ($poste["site"] > 0 and $nbSites > 1) {
                         $site = $multisites[$poste['site']];
                     }
                     $etage = $poste[2] ? $poste[2] : null;
-    
+
                     $siteEtage = ($site or $etage) ? '('.trim($site . ' ' . $etage).')' : null;
                     $poste['siteEtage'] = $siteEtage;
                     $poste[3] = heure4($poste[3]);
                 }
-    
-    
+
+
                 if ($exists_samedi) {
                     sort($tab[$key][3]);
-    
+
                     foreach ($tab[$key][3] as &$samedi) {
                         $samedi[0] = dateFr($samedi[0]);
                         $samedi[1] = heure4($samedi[1]);
                     }
                 }
-    
+
                 if ($exists_dimanche) {
                     sort($tab[$key][6]);
-    
+
                     foreach ($tab[$key][6] as &$dimanche) {
                         $dimanche[0] = dateFr($dimanche[0]);
                         $dimanche[1] = heure4($dimanche[1]);
                     }
                 }
-    
+
                 if ($exists_JF) {
                     sort($tab[$key][8]);
                     foreach ($tab[$key][8] as &$ferie) {
@@ -534,24 +533,24 @@ class StatisticController extends BaseController
                         $ferie[1] = heure4($ferie[1]);
                     }
                 }
-    
+
                 if ($exists_absences) {
                     if (!empty($tab[$key][5])) {
                         $tab[$key][5] = heure4($tab[$key][5]);
                     }
-    
+
                     sort($tab[$key][4]);
                     foreach ($tab[$key][4] as &$absence) {
                         $absence[0] = dateFr($absence[0]);
                         $absence[1] = heure4($absence[1]);
                     }
                 }
-    
+
                 foreach ($heures_tab_global as $v) {
                     if (array_key_exists($v[2], $value[7]) and !empty($value[7][$v[2]])) {
                         sort($tab[$key][7][$v[2]]);
                         $count = array();
-    
+
                         foreach ($tab[$key][7][$v[2]] as &$h) {
                             if (empty($count[$h])) {
                                 $count[$h] = 1;
@@ -561,7 +560,7 @@ class StatisticController extends BaseController
                         }
                         $tab[$key][7][$v[2]]['count'] = $count;
                         ksort($tab[$key][7][$v[2]]['count']);
-    
+
                         foreach ($tab[$key][7][$v[2]]['count'] as $k => $v2) {
                             $nk = dateFr($k);
                             $tab[$key][7][$v[2]]['count'][$nk] = $tab[$key][7][$v[2]]['count'][$k];
@@ -580,7 +579,13 @@ class StatisticController extends BaseController
         $s->ouverture();
         $ouverture = $s->ouvertureTexte;
 
-        $this->templateParams(array(
+        $types = match($type) {
+            'agent' => 'Agents',
+            'service' => 'Services',
+            'status' => 'Statuses',
+        };
+
+        $this->templateParams([
             'debut' => $debut,
             'fin' => $fin,
             'statisticsHours' => $statisticsHours,
@@ -594,23 +599,26 @@ class StatisticController extends BaseController
             'exists_JF' => $exists_JF,
             'exists_absences' => $exists_absences,
             'heures_tab_global' => $heures_tab_global,
-        ));
-        
+            'type' => $type,
+            'types' => $types,
+        ]);
+
+        // TODO / FIXME : Make type agent compatible with $data and $object
         if ($type == 'agent') {
-            $this->templateParams(array(
+            $this->templateParams([
                 'agents' => $data,
                 'agents_list' => $agents_list,
-            ));
-        }
-
-        if (in_array($type, ['service', 'status'])) {
-            $this->templateParams(array(
+                'title' => 'Statistics by agent',
+            ]);
+        } else {
+            $this->templateParams([
                 'data' => $data,
                 'objects' => $objects,
-            ));
+                'title' => 'Statistics by ' . $type,
+            ]);
         }
 
-        return $this->output("statistics/$type.html.twig");
+        return $this->output("statistics/common.html.twig");
     }
 
 
@@ -758,7 +766,7 @@ class StatisticController extends BaseController
             );
 
             $resultat = $db->result;
-  
+
             //	Recherche des infos dans le tableau $resultat (issu de pl_poste et postes) pour chaque agent sélectionné
             foreach ($agents as $agent) {
                 if (array_key_exists($agent, $tab)) {
@@ -875,7 +883,7 @@ class StatisticController extends BaseController
 
         // passage en session du tableau pour le fichier export.php
         $session->set('statisticsTab', $tab);
-        
+
         $multisites = array();
         if ($nbSites>1) {
             for ($i=1;$i<=$nbSites;$i++) {
@@ -892,12 +900,12 @@ class StatisticController extends BaseController
             sort($elem[3]);				//	tri les samedis par dates croissantes
 
             $elem["heures"] = heure4($heures);
-            
+
             foreach ($elem[3] as &$samedi) {			//	Affiche les dates et heures des samedis
                 $samedi[0] = dateFr($samedi[0]);			//	date
                 $samedi[1] = heure4($samedi[1]);	// heures
             }
-            
+
             // Jours feriés
             if ($exists_JF) {
                 sort($elem[8]);				//	tri les dimanches par dates croissantes
@@ -931,23 +939,23 @@ class StatisticController extends BaseController
             }
         }
 
-        $this->templateParams(
-            array(
-                "agents"              => $agents,
-                "agents_list"         => $agents_list,
-                "debut"               => $debut,
-                "exists_absences"     => $exists_absences,
-                "exists_JF"           => $exists_JF,
-                "fin"                 => $fin,
-                "heures_tab_global"   => $heures_tab_global,
-                "multisites"          => $multisites,
-                "nbJours"             => $nbJours,
-                "nbSites"             => $nbSites,
-                "selectedSites"       => $selectedSites,
-                "statisticsHours"     => $statisticsHours,
-                "tab"                 => $tab
-            )
-        );
+        $this->templateParams([
+            'agents'            => $agents,
+            'agents_list'       => $agents_list,
+            'debut'             => $debut,
+            'exists_absences'   => $exists_absences,
+            'exists_JF'         => $exists_JF,
+            'fin'               => $fin,
+            'heures_tab_global' => $heures_tab_global,
+            'multisites'        => $multisites,
+            'nbJours'           => $nbJours,
+            'nbSites'           => $nbSites,
+            'selectedSites'     => $selectedSites,
+            'statisticsHours'   => $statisticsHours,
+            'tab'               => $tab,
+            'title'             => 'Statistics on Saturdays worked',
+        ]);
+
         return $this->output('statistics/saturday.html.twig');
     }
 
@@ -1038,11 +1046,12 @@ class StatisticController extends BaseController
             );
         }
 
-        $this->templateParams(array(
-            'by_date'   => $by_date,
-            'from'      => $params['from'],
-            'to'        => $params['to']
-        ));
+        $this->templateParams([
+            'by_date' => $by_date,
+            'from'    => $params['from'],
+            'to'      => $params['to'],
+            'title'   => 'List of agents present and absent',
+        ]);
 
         return $this->output('statistics/attendeesmissing.html.twig');
     }
@@ -1275,17 +1284,19 @@ class StatisticController extends BaseController
             $totaux[$motif]['heures'] = is_numeric($totaux[$motif]['heures']) ? heure4($totaux[$motif]['heures']) : "Erreur";
         }
 
-        $this->templateParams(array(
-          "afficheHeures"   => $afficheHeures,
-          "debut"           => $debut,
-          "fin"             => $fin,
-          "motifs"          => $motifs,
-          "multisites"      => $multisites,
-          "nbSites"         => $nbSites,
-          "site"            => $site,
-          "tab"             => $tab,
-          "totaux"          => $totaux
-        ));
+        $this->templateParams([
+            'afficheHeures' => $afficheHeures,
+            'debut'         => $debut,
+            'fin'           => $fin,
+            'motifs'        => $motifs,
+            'multisites'    => $multisites,
+            'nbSites'       => $nbSites,
+            'site'          => $site,
+            'tab'           => $tab,
+            'totaux'        => $totaux,
+            'title'         => 'Absence statistics',
+        ]);
+
         return $this->output('statistics/absence.html.twig');
     }
 
@@ -1568,23 +1579,23 @@ class StatisticController extends BaseController
             $total_hebdo = heure4($total_hebdo);
         }
 
-        $this->templateParams(
-            array(
-                "debut" => $debut,
-                "fin" => $fin,
-                "multisites" => $multisites,
-                "nbSites" => $nbSites,
-                "ouverture" => $ouverture,
-                "postes" => $postes,
-                "postes_list" => $postes_list,
-                "selectedSites" => $selectedSites,
-                "tab" => $tab,
-                "total_hebdo" => $total_hebdo,
-                "total_heures" => $total_heures,
-                "total_jour"  => $total_jour,
-                "tri" => $tri
-            )
-        );
+        $this->templateParams([
+            'debut' => $debut,
+            'fin' => $fin,
+            'multisites' => $multisites,
+            'nbSites' => $nbSites,
+            'ouverture' => $ouverture,
+            'postes' => $postes,
+            'postes_list' => $postes_list,
+            'selectedSites' => $selectedSites,
+            'tab' => $tab,
+            'total_hebdo' => $total_hebdo,
+            'total_heures' => $total_heures,
+            'total_jour'  => $total_jour,
+            'tri' => $tri,
+            'title' => 'Statistics by position (Summary)',
+        ]);
+
         return $this->output('statistics/positionsummary.html.twig');
     }
 
@@ -1769,7 +1780,7 @@ class StatisticController extends BaseController
         $req.="ORDER BY `nom`,`prenom`;";
 
         $db->query($req);
-        
+
         if ($db->result) {
             foreach ($db->result as $elem) {
                 // Vérifie à partir de la table absences si l'agent est absent
@@ -2001,7 +2012,7 @@ class StatisticController extends BaseController
             } else {
                 $siteHeures[$i] = "-";
             }
-            $siteAgents[$i] = (array_key_exists($i, $siteAgents) and $siteAgents[$i] != 0) ? $siteAgents[$i] : "-"; 
+            $siteAgents[$i] = (array_key_exists($i, $siteAgents) and $siteAgents[$i] != 0) ? $siteAgents[$i] : "-";
         }
 
         // Groups for export
@@ -2010,7 +2021,7 @@ class StatisticController extends BaseController
         if ($selection_groupe and !empty($groups)) {
             foreach ($groups as $g) {
                 $group_keys[] = array(
-                    'id' => $g['id'], 
+                    'id' => $g['id'],
                     'name' => $g['value'],
                 );
             }
@@ -2027,7 +2038,7 @@ class StatisticController extends BaseController
         $_SESSION['oups']['stat_groupesPerso'] = $totauxGroupesPerso;
         $_SESSION['oups']['stat_groupes'] = $group_keys;
 
-        $this->templateParams(array(
+        $this->templateParams([
             'debutFr'             => $debutFr,
             'finFr'               => $finFr,
             'CSRFToken'           => $CSRFToken,
@@ -2047,8 +2058,10 @@ class StatisticController extends BaseController
             'siteAgents'          => $siteAgents,
             'sitesHeures'         => $siteHeures,
             'totalAgents'         => $totalAgents,
-            'totalHeures'         => heure4($totalHeures)
-        ));
+            'totalHeures'         => heure4($totalHeures),
+            'title'               => 'Timesheet statistics',
+        ]);
+
         return $this->output('statistics/time.html.twig');
     }
 
@@ -2060,7 +2073,7 @@ class StatisticController extends BaseController
         $fin = $request->get("fin");
         $tri = $request->get("tri");
         $post = $request->request->all();
-        
+
         $nbSites = $this->config('Multisites-nombre');
         $dbprefix = $GLOBALS['dbprefix'];
 
@@ -2202,7 +2215,7 @@ class StatisticController extends BaseController
             ORDER BY `poste`,`date`,`debut`,`fin`;";
             $db->query($req);
             $resultat = $db->result;
-        
+
             //	Recherche des infos dans le tableau $resultat (issu de pl_poste et personnel)
             //	pour chaques postes sélectionnés
             foreach ($postes as $poste) {
@@ -2317,13 +2330,13 @@ class StatisticController extends BaseController
             }
 
             $siteEtage = !empty($siteEtage) ? "(".implode(" ", $siteEtage).")" : null;
-    
+
             $jour = ($nbJours > 0) ? floatval($elem[2]) / $nbJours : 0;
             $hebdo = \statistiques::average($elem[2], $debut, $fin);
             $elem["jour"] = heure4(round($jour, 2));
             $elem["hebdo"] = heure4(round($hebdo, 2));
             $elem["siteEtage"] = $siteEtage;
-        
+
             if ($nbSites >1) {
                 for ($i = 1; $i <= $nbSites; $i++) {
                     if ($elem["sites"][$i] and $elem["sites"][$i] != $elem[2]) {
@@ -2340,22 +2353,21 @@ class StatisticController extends BaseController
                 }
             }
         }
-        
 
-        $this->templateParams(
-            array(
-                "debut"         => $debut,
-                "fin"           => $fin,
-                "nbSites"       => $nbSites,
-                "ouverture"     => $ouverture,
-                "postes_list"   => $postes_list,
-                "postes"        => $postes,
-                "multisites"    => $multisites,
-                "selectedSites" => $selectedSites,
-                "tab"           => $tab,
-                "tri"           => $tri 
-            )
-        );    
+        $this->templateParams([
+            'debut'         => $debut,
+            'fin'           => $fin,
+            'nbSites'       => $nbSites,
+            'ouverture'     => $ouverture,
+            'postes_list'   => $postes_list,
+            'postes'        => $postes,
+            'multisites'    => $multisites,
+            'selectedSites' => $selectedSites,
+            'tab'           => $tab,
+            'tri'           => $tri,
+            'title'         => 'Statistics by reinforcement position',
+        ]);
+
         return $this->output('statistics/supportposition.html.twig');
     }
 
@@ -2672,18 +2684,20 @@ class StatisticController extends BaseController
 
         }
 
-        $this->templateParams(array(
-            "debut" => $debut,
-            "fin" => $fin,
-            "multisites" => $multisites,
-            "nbSites" => $nbSites,
-            "ouverture" => $ouverture,
-            "postes" => $postes,
-            "postes_list" => $postes_list,
-            "selectedSites" => $selectedSites,
-            "tab" => $tab,
-            "tri" => $tri
-        ));
+        $this->templateParams([
+            'debut' => $debut,
+            'fin' => $fin,
+            'multisites' => $multisites,
+            'nbSites' => $nbSites,
+            'ouverture' => $ouverture,
+            'postes' => $postes,
+            'postes_list' => $postes_list,
+            'selectedSites' => $selectedSites,
+            'tab' => $tab,
+            'tri' => $tri,
+            'title' => 'Statistics by position',
+        ]);
+
         return $this->output('statistics/position.html.twig');
     }
 
@@ -2698,7 +2712,7 @@ class StatisticController extends BaseController
             $end = \DateTime::createFromFormat('Y-m-d H:i:s', $elem['date'] . ' ' . $elem['fin']);
 
             foreach ($holidays as $holiday) {
-                if ($holiday->getUserId() == $elem['perso_id'] 
+                if ($holiday->getUserId() == $elem['perso_id']
                     and $holiday->getStart() < $end
                     and $holiday->getEnd() > $start) {
 
@@ -2828,7 +2842,7 @@ class StatisticController extends BaseController
                     }
                 }
                 break;
-        
+
             case "postes_synthese": 							// Postes (synthèse)
                 $lignes=array("Statistiques par poste (synthèse) du $debutAlpha au $finAlpha",null);
                 $lignes[]=implode($separateur, array("Poste","Etage","Obligatoire/renfort","Heures","Moyenne jour","Moyenne hebdo"));
@@ -2852,7 +2866,7 @@ class StatisticController extends BaseController
                 }
                 $lignes[]=implode($separateur, array("Total","","",number_format($total_heures, 1, ',', ' '),number_format(round($total_jour, 2), 2, ',', ' '),number_format(round($total_hebdo, 2), 2, ',', ' ')));
                 break;
-        
+
             case "postes_renfort": 							// Postes de renfort
                 $lignes=array("Poste de renfort du $debutAlpha au $finAlpha",null);
                 $lignes[]=implode($separateur, array("Poste","Etage","Heures","Moyenne jour","Moyenne hebdo","Jours","Heures par jour","Début","Fin","Heures"));
@@ -2877,14 +2891,14 @@ class StatisticController extends BaseController
                     }
                 }
                 break;
-        
+
             // Absences
             case "absences":
                 $debut=date($_SESSION['oups']['stat_absences_debut']);
                 $fin=date($_SESSION['oups']['stat_absences_fin']);
                 $motifs=$_SESSION['oups']['stat_absences_motifs'];
                 $totaux=$_SESSION['oups']['stat_absences_totaux'];
-            
+
                 // Première ligne et entête du tableau
                 $lignes[]="Statistiques sur les absences du $debut au $fin";		// Affichage du nom des colonnes
                 $tmp=array("Nom","Prénom","Total","Total d'heures");
@@ -2893,7 +2907,7 @@ class StatisticController extends BaseController
                     $tmp[]=str_replace("<br/>", " ", $m)." Heures";
                 }
                 $lignes[]=implode($separateur, $tmp);
-            
+
                 // Contenu
                 foreach ($tab as $elem) {
                     $cellules=array();
@@ -2909,7 +2923,7 @@ class StatisticController extends BaseController
                     }
                     $lignes[]=implode($separateur, $cellules);
                 }
-            
+
                 // Totaux (dernière ligne)
                 $cellules=array("Totaux","",$totaux['_general'],$totaux['_generalHeures']);
                 foreach ($motifs as $m) {								// Nombre d'absences par motif
@@ -2918,7 +2932,7 @@ class StatisticController extends BaseController
                 }
                 $lignes[]=implode($separateur, $cellules);
                 break;
-        
+
             case "temps":									// Feuille de temps
                 $debutFr=dateFr($_SESSION['oups']['stat_temps_debut']);
                 $finFr=dateFr($_SESSION['oups']['stat_temps_fin']);
@@ -2928,21 +2942,21 @@ class StatisticController extends BaseController
                 $totauxGroupesHeures = $_SESSION['oups']['stat_groupesHeures'];
                 $totauxGroupesPerso = $_SESSION['oups']['stat_groupesPerso'];
                 $groupes_keys = $_SESSION['oups']['stat_groupes'];
-            
+
                 $lignes[]="Du $debutFr au $finFr";		// Affichage du nom des colonnes
                 $tmp=array("Nom","Prénom","Statut");
-            
+
                 foreach ($dates as $d) {
                     $tmp[]=str_replace("<br/>", " ", $d[1]);
                 }
-            
+
                 // Totaux par groupe de postes
                 if (!empty($groupes_keys)) {
                     foreach ($groupes_keys as $g) {
                         $tmp[] = $g['name'];
                     }
                 }
-            
+
                 $tmp[]="Total";
                 $tmp[]="Max";
                 $tmp[]="Moyenne Hebdo.";
@@ -2956,34 +2970,34 @@ class StatisticController extends BaseController
                     foreach ($dates as $d) {								// Heures de chaque jour
                         $cellules[] = is_numeric(heure4($elem[$d[0]]['total'])) ? number_format(heure4($elem[$d[0]]['total']), 2, ',', '') : null;
                     }
-                
+
                     // Totaux par groupe de postes
                     if (!empty($groupes_keys)) {
                         foreach ($groupes_keys as $g) {
                             $cellules[] = number_format((float) heure4($elem['groupe'][$g['id']]), 2, ',', '');
                         }
                     }
-                
+
                     $cellules[] = is_numeric(heure4($elem['total'])) ? number_format(heure4($elem['total']), 2, ',', '') : null;               // Total d'heures sur la période
                     $cellules[] = is_numeric(heure4($elem['max'])) ? number_format(heure4($elem['max']), 2, ',', '') : null;                   // Nombre d'heures maximum sur la période
                     $cellules[] = is_numeric(heure4($elem['semaine'])) ? number_format(heure4($elem['semaine']), 2, ',', '') : null;           // Moyenne d'heures par semaine
                     $cellules[] = is_numeric(heure4($elem['heuresHebdo'])) ? number_format(heure4($elem['heuresHebdo']), 2, ',', '') : null;   // Quota
                     $lignes[]=implode($separateur, $cellules);
                 }
-                
+
                 // ligne "Nombre d'heures"
                 $cellules = array("Nombre d'heures","","");
                 foreach ($dates as $d) {
                     $cellules[] = is_numeric($heures[$d[0]]) ? number_format($heures[$d[0]], 2, ',', '') : null;
                 }
-            
+
                 // Totaux par groupe de postes
                 if (!empty($groupes_keys)) {
                     foreach ($groupes_keys as $g) {
                         $cellules[] = number_format(heure4($totauxGroupesHeures[$g['id']]), 2, ',', '');
                     }
                 }
-            
+
                 $cellules[] = is_numeric($_SESSION['oups']['stat_totalHeures']) ? number_format($_SESSION['oups']['stat_totalHeures'], 2, ',', '') : null;
                 $lignes[]=implode($separateur, $cellules);
                 $cellules=array("Nombre d'agents","","");						// Lignes "Nombres d'agents
@@ -2994,22 +3008,22 @@ class StatisticController extends BaseController
                 foreach ($_SESSION['oups']['stat_nbAgents'] as $elem) {
                     $total += (float) $elem;
                 }
-                
+
                 // Totaux par groupe de postes
                 if (!empty($groupes_keys)) {
                     foreach ($groupes_keys as $g) {
                         $cellules[] = $totauxGroupesPerso[$g['id']];
                     }
                 }
-            
+
                 $cellules[]=$total; //$agents[7];
                 $lignes[]=implode($separateur, $cellules);
                 break;
-        
+
             case "samedis": // Samedis
                 $lignes=statistiquesSamedis($tab, $debutAlpha, $finAlpha, $separateur, $nbJours);
                 break;
-        
+
             default:
                 $lignes = statistiques1($nom, $tab, $debutAlpha, $finAlpha, $separateur, $nbJours, $debut, $fin);
                 break;
@@ -3034,7 +3048,7 @@ class StatisticController extends BaseController
 
         $response->headers->set('Content-Disposition', $contentDisposition);
         $response->headers->set('Content-Type', $contentType);
-        
+
         return $response;
     }
 

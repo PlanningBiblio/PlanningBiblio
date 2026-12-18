@@ -116,7 +116,7 @@ class SkillControllerTest extends PLBWebTestCase
 
         $crawler = $this->client->request('GET', "/skill");
 
-        $this->assertSelectorTextContains('h3', 'Liste des activités');
+        $this->assertSelectorTextContains('h1', 'Liste des activités');
 
         $result = $crawler->filterXPath('//input[@class="btn btn-primary"]');
         $this->assertEquals($result->attr('value'),'Ajouter','check input for name');

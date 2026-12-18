@@ -3,19 +3,11 @@
 {% extends 'base.html.twig' %}
 
 {% block page %}
-  <form name="form" action="{{ asset('skill') }}">
+  <form name="form" action="{{ asset('skill') }}" style="margin: 13px 0;">
     <input type="hidden" id="CSRFSession" value="{{ CSRFSession }}"/>
-    <table>
-      <tr valign="top">
-        <td style ="width:270px;">
-          <h3 style="margin-top:0px;"> Liste des activités </h3>
-        </td>
-        <td>
-          <input type="button" value="Ajouter" id="ajouter" onclick="location.href='{{asset('skill/add')}}'" class="btn btn-primary"/>
-        </td>
-      </tr>
-    </table>
+    <input type="button" value="Ajouter" id="ajouter" onclick="location.href='{{asset('skill/add')}}'" class="btn btn-primary"/>
   </form>
+
   <table class="CJDataTable" data-sort='[1,"asc"]'>
     <thead>
       <tr>

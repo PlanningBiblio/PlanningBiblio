@@ -28,6 +28,7 @@ class AdminInfoController extends BaseController
             'info' => $info,
             'start' => $start,
             'end' => $end,
+            'title' => 'Information messages',
         ]);
 
         return $this->output('adminInfo/index.html.twig');
@@ -36,12 +37,13 @@ class AdminInfoController extends BaseController
     #[Route(path: '/admin/info/add', name: 'admin.info.add', methods: ['GET'])]
     public function addform(Request $request)
     {
-        $this->templateParams(array(
+        $this->templateParams([
             'id'    => null,
             'start' => null,
             'end'   => null,
             'text'  => null,
-        ));
+            'title' => 'Information messages',
+        ]);
 
         return $this->output('adminInfo/edit.html.twig');
     }
@@ -53,12 +55,13 @@ class AdminInfoController extends BaseController
 
         $info = $this->entityManager->getRepository(AdminInfo::class)->find($id);
 
-        $this->templateParams(array(
+        $this->templateParams([
             'id'    => $id,
             'start' => date('d/m/Y', strtotime($info->getStart())),
             'end'   => date('d/m/Y', strtotime($info->getEnd())),
             'text'  => $info->getComment(),
-        ));
+            'title' => 'Information messages',
+        ]);
 
         return $this->output('adminInfo/edit.html.twig');
     }

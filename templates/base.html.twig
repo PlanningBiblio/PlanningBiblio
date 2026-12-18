@@ -58,7 +58,7 @@
   </head>
   <body>
     <!-- Affichage des messages d'erreur ou de confirmation venant de la page précedente-->
-    {% if msg  and msg !='null' %}
+    {% if msg and msg !='null' %}
       <script type='text/JavaScript'>stackAlert('{{ msg | nl2br }}', '{{ msgType }}');</script>
     {% endif %}
 

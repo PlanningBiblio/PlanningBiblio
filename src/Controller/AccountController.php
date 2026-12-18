@@ -99,15 +99,15 @@ class AccountController extends BaseController
             $canChangePassword = false;
         }
 
-        $this->templateParams(
-            array(
-                'canChangePassword' => $canChangePassword,
-                'credits'  => $credits,
-                'ics'      => $ics,
-                'login'    => $login,
-                'planning' => $planning
-            )
-        );
+        $this->templateParams([
+            'canChangePassword' => $canChangePassword,
+            'credits'  => $credits,
+            'ics'      => $ics,
+            'login'    => $login,
+            'planning' => $planning,
+            'title'    => 'My account'
+        ]);
+
         return $this->output('/myAccount.html.twig');
     }
 

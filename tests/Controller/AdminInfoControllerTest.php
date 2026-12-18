@@ -81,7 +81,7 @@ class AdminInfoControllerTest extends PLBWebTestCase
 
         $this->client->request('GET', '/admin/info/add');
 
-        $this->assertSelectorTextContains('h3', 'Messages d\'information');
+        $this->assertSelectorTextContains('h1', 'Messages d\'information');
 
         $this->assertSelectorTextContains('h4', 'Ajout d\'une information');
 
@@ -134,7 +134,7 @@ class AdminInfoControllerTest extends PLBWebTestCase
 
         $crawler = $this->client->request('GET', "/admin/info/$id");
 
-        $this->assertSelectorTextContains('h3', 'Messages d\'information');
+        $this->assertSelectorTextContains('h1', 'Messages d\'information');
 
         $this->assertSelectorTextContains('h4', 'Modifications des messages d\'informations');
 
