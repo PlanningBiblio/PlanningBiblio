@@ -142,7 +142,7 @@ class AuthorizationsController extends BaseController
                 $db = new \db();
                 $db->CSRFToken = $CSRFToken;
                 $db->update('personnel', ['last_login' => date('Y-m-d H:i:s')], ['id' => $user->getId()]);
-                return $this->redirect($this->config('URL') . "/$redirect_url");
+                return $this->redirect($request->getUriForPath("/$redirect_url"));
             } else {
                 $error = "unknown_user";
             }
@@ -189,7 +189,7 @@ class AuthorizationsController extends BaseController
             $oidc->logout($request);
         }
 
-        return $this->redirect($this->config('URL') . "/login$authArgs");
+        return $this->redirect($request->getUriForPath("/login$authArgs"));
     }
 
     #[Route(path: '/access-denied', name: 'access-denied', methods: ['GET'])]
@@ -270,7 +270,7 @@ class AuthorizationsController extends BaseController
             // Once authenticated, it checks if the login exists.
             // If yes, it create the session and log the action.
             if (preg_match('/^CAS/', $this->config['Auth-Mode'])) {
-                $login = authCAS($logger);
+                $login = authCAS($logger, $request->getUriForPath(''));
 
             // OpenID Connect
             } elseif (preg_match('/^OpenIDConnect/', $this->config['Auth-Mode'])) {
@@ -311,7 +311,7 @@ class AuthorizationsController extends BaseController
             $db->update('personnel', ['last_login' => date('Y-m-d H:i:s')], ['id' => $user->getId()]);
 
             // Redirect
-            header('Location: ' . $this->config('URL') . "/$redirURL");
+            header('Location: ' . $request->getUriForPath("/$redirURL"));
             exit;
         }
 

@@ -230,12 +230,12 @@
             {% if id and exportIcsUrl %}
               <tr>
                 <td style="padding-top: 20px;">Agenda Planno des plages de service public</td>
-                <td style="padding-top: 20px;" id="urlIcs"><a href="{{ config('URL') }}{{ exportIcsUrl }}">{{ config('URL') }}{{ exportIcsUrl }}</a></td>
+                <td style="padding-top: 20px;" id="urlIcs"><a href="{{ app.request.getUriForPath(exportIcsUrl) }}">{{ app.request.getUriForPath(exportIcsUrl) }}</a></td>
               </tr>
 
               <tr>
                 <td>Agenda Planno des plages de service public et des absences</td>
-                <td id="urlIcsWithAbsences"><a href="{{ config('URL') }}{{ exportIcsUrl }}&absences=1">{{ config('URL') }}{{ exportIcsUrl }}&absences=1</a></td>
+                <td id="urlIcsWithAbsences"><a href="{{ app.request.getUriForPath(exportIcsUrl) }}&absences=1">{{ app.request.getUriForPath(exportIcsUrl) }}&absences=1</a></td>
               </tr>
 
               {% if config('ICS-Code') %}
