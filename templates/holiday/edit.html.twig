@@ -135,7 +135,7 @@
               <div class="col-3">
 
                 {% if managed | length > 1 %}
-                  <select name="perso_id" id="perso_id" onchange='document.location.href="/comptime/add?perso_id="+this.value;' class="form-select form-selec-sm">
+                  <select name="perso_id" id="perso_id" onchange="document.location.href='{{ asset("comptime/add") }}?perso_id=' + this.value;" class="form-select form-selec-sm">
                     <option value="0"></option>
                     {% for m in managed %}
                       <option value="{{ m.id }}" {% if perso_id == m.id %} selected {% endif %}> {{ m.lastname }} {{ m.firstname }}</option>

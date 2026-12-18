@@ -309,7 +309,7 @@ function refreshAbsenceDocumentList(id) {
                 for (const doc of docs) {
                     const docDiv = docTemplate.content.firstElementChild.cloneNode(true);
                     docDiv.id = `document_${doc.id}`;
-                    docDiv.querySelector('a').href = `/absences/document/${doc.id}`;
+                    docDiv.querySelector('a').href = url(`absences/document/${doc.id}`);
                     docDiv.querySelector('a').innerText = doc.filename;
                     docDiv.querySelector('button').addEventListener('click', () => { deleteAbsenceDocument(doc.id); });
                     listDiv.append(docDiv);

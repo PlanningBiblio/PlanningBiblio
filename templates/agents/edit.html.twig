@@ -107,7 +107,7 @@
 
       {% if can_manage_agent %}
         <li class="nav-item ms-auto" role="button">
-          <button class="nav-link" onclick="window.location.href='/agent'" id="cancel-tab" type="button">
+          <button class="nav-link" onclick="window.location.href='{{ asset("agent") }}'" id="cancel-tab" type="button">
             {% trans %}Cancel{% endtrans %}
           </button>
         </li>
@@ -118,7 +118,7 @@
         </li>
       {% else %}
         <li class="nav-item ms-auto" role="button">
-          <button class="nav-link" onclick="window.location.href='/agent'" id="cancel-tab" type="button">
+          <button class="nav-link" onclick="window.location.href='{{ asset("agent") }}'" id="cancel-tab" type="button">
             {% trans %}Cancel{% endtrans %}
           </button>
         </li>
