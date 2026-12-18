@@ -1953,7 +1953,7 @@ class PlanningController extends BaseController
         $holidays = $this->getHolidays($date, $site);
 
         foreach ($holidays as $elem) {
-            $reason = $elem['debit'] == 'recuperation' ? 'Compensatory time' : 'Holiday';
+            $reason = ($this->config['Conges-Recuperations'] == '1' and $elem['debit'] == 'recuperation') ? 'Compensatory time' : 'Holiday';
             $elem['motif'] = $this->translator->trans($reason);
             $absences[] = $elem;
         }
