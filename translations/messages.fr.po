@@ -847,3 +847,9 @@ msgstr "Valeur actuelle :"
 
 msgid "Comment: %comment%"
 msgstr "Commentaire : %comment%"
+
+msgid "Your session has expired. Please reload the page."
+msgstr "Votre session a expiré. Veuillez recharger la page."
+
+msgid "An error occurred. Please try again."
+msgstr "Une erreur est survenue. Veuillez réessayer."
