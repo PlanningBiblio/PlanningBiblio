@@ -75,14 +75,17 @@ class AbsenceDocumentControllerTest extends PLBWebTestCase
         $this->assertSelectorCount(1, '#documentsList > div');
         $token = $crawler->filter('#_token')->attr('value');
 
-        // Assert deletion succeeds with CSRF token
+        // Assert deletion succeeds with CSRF token.
+        // The controllers and the tests share the same entity manager: once removed,
+        // the document has no id anymore. Keep it before the deletion.
+        $documentId = $absenceDocument->getId();
         $crawler = $this->client->request(
             'POST',
-            '/absences/document/' . $absenceDocument->getId() . '/delete',
+            '/absences/document/' . $documentId . '/delete',
             ['_token' => $token]
         );
         $this->assertResponseIsSuccessful();
-        $this->assertSame(['id' => $absenceDocument->getId()], json_decode($this->client->getResponse()->getContent(), true));
+        $this->assertSame(['id' => $documentId], json_decode($this->client->getResponse()->getContent(), true));
 
         $crawler = $this->client->request('GET', '/absence/' . $absence->getId());
         $this->assertSelectorCount(0, '#documentsList > div');
