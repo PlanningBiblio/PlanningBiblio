@@ -20,6 +20,7 @@ use App\Planno\PresentSet;
 use App\Service\PublicHolidayService;
 use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -811,16 +812,14 @@ class PlanningController extends BaseController
      * Affiche "true" ou "false"
      */
     #[Route(path: '/planning/end-of-service/check', name: 'planning.end_of_service.check', methods: ['GET'])]
-    public function EndOfServiceCheck(Request $request): Response
+    public function EndOfServiceCheck(Request $request): JsonResponse
     {
         $p = new \planning();
         $p->date = $request->get('date');
         $p->site = $request->get('site');
         $p->finDeService();
 
-        $return = (bool) $p->categorieA;
-
-        return new Response(json_encode($return));
+        return $this->json((bool) $p->categorieA);
     }
 
     /*
