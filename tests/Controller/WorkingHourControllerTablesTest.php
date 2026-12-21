@@ -15,6 +15,8 @@ class WorkingHourControllerTablesTest extends PLBWebTestCase
     {
         parent::setUp();
 
+        // Logins are unique: remove the agents of the previous tests
+        $this->builder->delete(Agent::class);
         $this->agent = $this->builder->build(Agent::class, ['login' => 'workinghourtables']);
         $this->logInAgent($this->agent, [99, 100, 1101]);
     }

@@ -17,6 +17,8 @@ class OvertimeControllerCheckTest extends PLBWebTestCase
         parent::setUp();
 
         $this->builder->delete(OverTime::class);
+        // Logins are unique: remove the agents of the previous tests
+        $this->builder->delete(Agent::class);
         $this->agent = $this->builder->build(Agent::class, ['login' => 'overtimecheck']);
         $this->logInAgent($this->agent, [99, 100]);
 

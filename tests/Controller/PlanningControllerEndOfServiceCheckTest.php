@@ -11,6 +11,8 @@ class PlanningControllerEndOfServiceCheckTest extends PLBWebTestCase
 {
     public function testEndOfServiceCheckReturnsJsonBoolean(): void
     {
+        // Logins are unique: remove the agents of the previous tests
+        $this->builder->delete(Agent::class);
         $agent = $this->builder->build(Agent::class, ['login' => 'endofservice']);
         $this->logInAgent($agent, [99, 100]);
 
