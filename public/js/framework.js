@@ -164,6 +164,7 @@ function supprime_select(classe,page){
     var CSRFToken = $('#CSRFSession').val();
     $.ajax({
       url: page,
+      dataType: 'json',
       type: "get",
       data: "ids="+ids+"&CSRFToken="+CSRFToken,
       success: function(result){

@@ -830,6 +830,7 @@ function verifConges()
           if (multipleAgentsSelected()) {
             var result=$.ajax({
                 url: url('ajax/check-planning'),
+                dataType: 'json',
                 type: "post",
                 data: "perso_ids="+JSON.stringify(perso_ids)+"&start="+debut+"&end="+fin,
                 async: false,
