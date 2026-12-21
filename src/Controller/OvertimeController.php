@@ -493,11 +493,9 @@ class OvertimeController extends BaseController
     #[Route('/overtime/check', name: 'overtime.check', methods: ['GET'])]
     public function check(Request $request, Session $session): JsonResponse
     {
-        $date = $request->query->get('date');
-        $perso_id = $request->query->getInt('perso_id');
-
-        $date = dateFr($date);
-        $perso_id = is_numeric($perso_id) ? $perso_id : $session->get('loginId');
+        // The date is given as dd/mm/yyyy (datepicker) and compared with DATE columns
+        $date = dateSQL($request->query->get('date'));
+        $perso_id = (int) $request->query->get('perso_id', 0) ?: $session->get('loginId');
 
         $db=new \db();
         $date = $db->escapeString($date);
