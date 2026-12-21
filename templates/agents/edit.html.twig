@@ -29,7 +29,7 @@
         $.ajax({
           url: url('agent/check_login'),
           type: 'GET',
-          dataType: 'html',
+          dataType: 'json',
           data: {login: login_val, id: agent_id},
           error: function(xhr, ajaxOptions, thrownError) {
             if (xhr.responseText == 'duplicate') {

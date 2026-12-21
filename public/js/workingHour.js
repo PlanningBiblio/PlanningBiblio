@@ -348,13 +348,14 @@ function updateTables(selected_weeks) {
         perso_id: $('#perso_id').val(),
         ph_id: $('#id').val()
       },
-      dataType: 'html',
+      dataType: 'json',
       type: 'get',
       async: false,
       success: function(result) {
-        $('#workinghour_tables').html(result);
+        $('#workinghour_tables').html(result.html);
       },
       error: function(result) {
+        stackAlert(ajaxErrorMessage(result), 'error');
       }
   });
 

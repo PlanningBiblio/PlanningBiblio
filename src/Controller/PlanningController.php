@@ -600,14 +600,14 @@ class PlanningController extends BaseController
     }
 
     #[Route(path: '/modelform', name: 'model.form', methods: ['GET'])]
-    public function model_form(Request $request)
+    public function model_form(Request $request): Response
     {
         $CSRFToken = $request->get('CSRFToken');
         $date = $request->get('date');;
         $site = $request->get('site');
 
         if (!in_array((300+$site), $this->permissions)) {
-            return $this->output('access-denied.html.twig');
+            return new Response($this->translator->trans('Access denied.'), Response::HTTP_FORBIDDEN);
         }
 
         $semaine = " ";
@@ -629,7 +629,7 @@ class PlanningController extends BaseController
             'site'      => $site,
         ));
 
-        return $this->output('planning/poste/model_form.html.twig');
+        return $this->outputJson('planning/poste/model_form.html.twig');
     }
 
     #[Route(path: '/setFramework', name: 'planning.setFramework', methods: ['POST'])]

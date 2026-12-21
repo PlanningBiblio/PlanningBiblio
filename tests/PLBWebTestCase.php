@@ -8,6 +8,7 @@ use Facebook\WebDriver\Remote\RemoteWebDriver;
 use Facebook\WebDriver\WebDriverBy;
 use Facebook\WebDriver\WebDriverSelect;
 use Symfony\Component\BrowserKit\Cookie;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Panther\PantherTestCase;
 
 class PLBWebTestCase extends PantherTestCase
@@ -73,6 +74,18 @@ class PLBWebTestCase extends PantherTestCase
     
         $cookie = new Cookie($session->getName(), $session->getId());
         $this->client->getCookieJar()->set($cookie);
+    }
+
+    /**
+     * Crawler on the HTML fragment returned in JSON ({"html": "..."}) by the last request
+     * (see BaseController::outputJson())
+     */
+    protected function jsonHtmlCrawler($client = null): Crawler
+    {
+        $client = $client ?? $this->client;
+        $content = json_decode($client->getResponse()->getContent(), true);
+
+        return new Crawler($content['html'], 'http://localhost/');
     }
 
     protected function setUpPantherClient()
