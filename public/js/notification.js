@@ -73,7 +73,7 @@ $(function() {
     $.ajax({
       url: url('notification'),
       type: 'post',
-      datatype: 'json',
+      dataType: 'json',
       data: {
           _token: $('#_token').val(),
           agents: agents,

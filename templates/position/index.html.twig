@@ -55,11 +55,12 @@
                         CSRFToken = $('#CSRFSession').val();
                         $.ajax({
                           url : '{{ asset("position/delete") }}',
+                          dataType: 'json',
                           type : 'POST',
                           data : {id: id, CSRFToken: CSRFToken},
                           success: function(response){
                             if (response == 'Ok'){
-                              window.location.reload('/position');
+                              window.location.reload();
                             }
                           },
                           error: function(){

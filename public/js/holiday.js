@@ -830,6 +830,7 @@ function verifConges()
           if (multipleAgentsSelected()) {
             var result=$.ajax({
                 url: url('ajax/check-planning'),
+                dataType: 'json',
                 type: "post",
                 data: "perso_ids="+JSON.stringify(perso_ids)+"&start="+debut+"&end="+fin,
                 async: false,
@@ -863,11 +864,12 @@ function one_recovery_check(date_value, agent_id){
 
   $.ajax({
     url: url('overtime/check'),
+    dataType: 'json',
     data: 'date=' + date_value + '&perso_id=' + agent_id,
     type: "get",
     async: false,
     success: function(result){
-      if(result == "Demande") {
+      if (result.exists) {
         updateAlert('A request has already been submitted for %date%', {date : date_value});
       }
       else {
@@ -992,9 +994,9 @@ function update_validation_statuses() {
   $.ajax({
     url: url('absence-statuses'),
     data: { ids: perso_ids, module: 'holiday', id: holiday_id },
-    dataType: "html",
+    dataType: 'json',
     success: function(result){
-      $("#validation-statuses").html(result + '<div class="invalid-feedback" id="invalid-credit">' + Translator.trans('This request cannot be approved as long as the recovery credit is negative') + '</div>');
+      $('#validation-statuses').html(result.html + '<div class="invalid-feedback" id="invalid-credit">' + Translator.trans('This request cannot be approved as long as the recovery credit is negative') + '</div>');
       highlight($('div#validation-line'));
       validationStatusInvalidDisplay();
     },

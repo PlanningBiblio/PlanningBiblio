@@ -4,7 +4,6 @@
 namespace App\Controller;
 
 use App\Controller\BaseController;
-
 use App\Entity\Access;
 use App\Entity\Agent;
 use App\Entity\Holiday;
@@ -12,23 +11,22 @@ use App\Entity\Manager;
 use App\Entity\PlanningPosition;
 use App\Entity\SaturdayWorkingHours;
 use App\Entity\SelectCategories;
-use App\Entity\SelectStatus;
 use App\Entity\SelectServices;
+use App\Entity\SelectStatus;
 use App\Entity\Skill;
 use App\Entity\WorkingHour;
-
 use App\Planno\Event\OnTransformLeaveDays;
 use App\Planno\Event\OnTransformLeaveHours;
 use App\Planno\Helper\HolidayHelper;
 use App\Planno\Helper\HourHelper;
 use App\Planno\Ldif2Array;
 use App\Service\PasswordPolicy;
-
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\Routing\Annotation\Route;
-use Symfony\Component\HttpFoundation\Response;
 
 require_once(__DIR__ . '/../../legacy/Class/class.personnel.php');
 require_once(__DIR__ . '/../../legacy/Class/class.activites.php');
@@ -792,10 +790,7 @@ class AgentController extends BaseController
         $this->entityManager->persist($agent);
         $this->entityManager->flush();
 
-        $response->setContent('Password successfully changed');
-        $response->setStatusCode(200);
-
-        return $response;
+        return $this->json('Password successfully changed');
     }
 
     #[Route(path: '/ajax/change-own-password', name: 'ajax.changeownpassword', methods: ['POST'])]
@@ -825,15 +820,11 @@ class AgentController extends BaseController
     }
 
     #[Route(path: '/ajax/check-password', name: 'ajax.checkpassword', methods: ['GET'])]
-    public function check_password(Request $request): Response
+    public function check_password(Request $request): JsonResponse
     {
         $password = $request->get('password');
-        $response = new Response();
-        $ok = $this->check_password_complexity($password);
-        $response->setContent($ok ? "ok" : "not ok");
-        $response->setStatusCode(200);
 
-        return $response;
+        return $this->json((bool) $this->check_password_complexity($password));
     }
 
     // Returns true if the password is complex enough, and false otherwise
@@ -845,20 +836,14 @@ class AgentController extends BaseController
     }
 
     #[Route(path: '/ajax/is-current-password', name: 'ajax.iscurrentpassword', methods: ['GET'])]
-    public function isCurrentPassword(Request $request): Response
+    public function isCurrentPassword(Request $request): JsonResponse
     {
         $session = $request->getSession();
 
         $agent_id = $session->get('loginId');
         $password = $request->get('password');
-        $response = new Response();
 
-        $isCurrentPassword = $this->checkCurrentPassword($agent_id, $password);
-
-        $response->setContent($isCurrentPassword ? "1" : 0);
-        $response->setStatusCode(200);
-
-        return $response;
+        return $this->json((bool) $this->checkCurrentPassword($agent_id, $password));
     }
 
     private function checkCurrentPassword($agent_id, $password)
@@ -878,7 +863,8 @@ class AgentController extends BaseController
     public function check_login(Request $request): Response
     {
         $login = $request->query->get('login');
-        $agent_id = $request->query->getInt('id');
+        // Empty for a new agent: getInt() would throw a BadRequestException
+        $agent_id = (int) $request->query->get('id', 0);
         $response = new Response();
 
         $login = filter_var($login, FILTER_SANITIZE_EMAIL);
@@ -895,14 +881,14 @@ class AgentController extends BaseController
             return $response;
         }
 
-        if ($duplicate && $login != $agent->getLogin()) {
+        // $agent is null when the login of a new agent is checked
+        if ($duplicate && (!$agent || $login != $agent->getLogin())) {
             $response->setContent('duplicate');
             $response->setStatusCode(400);
             return $response;
         }
 
-        $response->setStatusCode(200);
-        return $response;
+        return $this->json('ok');
     }
 
     #[Route(path: '/agent/ldap', name: 'agent.ldap', methods: ['GET'])]
@@ -1552,7 +1538,7 @@ class AgentController extends BaseController
         $this->entityManager->persist($agent);
         $this->entityManager->flush();
 
-        $url = $this->config['URL'] . '/ical?id=' . $id . '&code=' . $newCode;
+        $url = $request->getUriForPath('/ical?id=' . $id . '&code=' . $newCode);
 
         return new Response(json_encode(['url' => $url]));
     }

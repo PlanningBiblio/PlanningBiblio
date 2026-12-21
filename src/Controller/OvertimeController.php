@@ -7,6 +7,7 @@ use App\Entity\Agent;
 use App\Entity\OverTime;
 use App\Planno\Helper\HolidayHelper;
 use App\Planno\Helper\HourHelper;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\Session;
@@ -490,18 +491,15 @@ class OvertimeController extends BaseController
     }
 
     #[Route('/overtime/check', name: 'overtime.check', methods: ['GET'])]
-    public function check(Request $request, Session $session): \Symfony\Component\HttpFoundation\Response
+    public function check(Request $request, Session $session): JsonResponse
     {
-        $date = $request->query->get('date');
-        $perso_id = $request->query->getInt('perso_id');
-
-        $date = dateFr($date);
-        $perso_id = is_numeric($perso_id) ? $perso_id : $session->get('loginId');
+        // The date is given as dd/mm/yyyy (datepicker) and compared with DATE columns
+        $date = dateSQL($request->query->get('date'));
+        $perso_id = (int) $request->query->get('perso_id', 0) ?: $session->get('loginId');
 
         $db=new \db();
         $date = $db->escapeString($date);
         $db->select("recuperations", null, "`perso_id`='$perso_id' AND (`date`='$date' OR `date2`='$date')");
-        $output = $db->result ? "Demande" : "";
-        return new Response($output);
+        return $this->json(['exists' => !empty($db->result)]);
     }
 }

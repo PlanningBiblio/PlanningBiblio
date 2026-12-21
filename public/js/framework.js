@@ -80,7 +80,7 @@ function supprimeTableau(tableau){
         window.location.href = url('framework');
       },
       error: function(result){
-        stackAlert('Une erreur est survenue lors de la suppression du tableau "%nom%"\n' + result.responseText, 'error', undefined, undefined, {'nom' : nom});
+        stackAlert('Une erreur est survenue lors de la suppression du tableau "%nom%"\n' + ajaxErrorMessage(result), 'error', undefined, undefined, {'nom' : nom});
       }
     });
   }
@@ -164,6 +164,7 @@ function supprime_select(classe,page){
     var CSRFToken = $('#CSRFSession').val();
     $.ajax({
       url: page,
+      dataType: 'json',
       type: "get",
       data: "ids="+ids+"&CSRFToken="+CSRFToken,
       success: function(result){
@@ -192,7 +193,7 @@ function tableauxInfos(){
       }
     },
     error: function(result){
-      stackAlert('Une erreur est survenue lors de la modification des informations\n' + result.responseText, 'error');
+      stackAlert('Une erreur est survenue lors de la modification des informations\n' + ajaxErrorMessage(result), 'error');
     }
   });
 }

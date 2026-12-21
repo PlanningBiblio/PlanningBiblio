@@ -44,7 +44,7 @@
 
                 <div class="row mb-3">
                     <div class="col-4">
-                        <a role="button" href="{{ asset('absence/block') }}" onclick="location.href='/workinghour?reset=on'" class="btn btn-secondary m-2">{% trans %}Cancel{% endtrans %}</a>     
+                        <a role="button" href="{{ asset('absence/block') }}" class="btn btn-secondary m-2">{% trans %}Cancel{% endtrans %}</a>     
                          {% if id %}
                             <a href="javascript:deleteAbsenceBlock({{ id }});" role="button" class="btn btn-danger m-2">{% trans %}Delete{% endtrans %}</a>
                         {% endif %}     

@@ -49,7 +49,7 @@ class AgentControllerPasswordTest extends PLBWebTestCase
         $agent = $entityManager->find(Agent::class, $agent->getId());
         $this->assertTrue(password_verify('Password_changed2', $agent->getPassword()));
 
-        $this->assertEquals('Password successfully changed', $crawler->text());
+        $this->assertSame('Password successfully changed', json_decode($this->client->getResponse()->getContent()));
 
     }
 

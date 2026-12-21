@@ -32,7 +32,8 @@ class AbsenceControllerAbsenceStatusesTest extends PLBWebTestCase
 
         // request /absence-statuses
         $this->logInAgent($loggedin, $loggedin->getACL());
-        $crawler = $this->client->request('GET', "/absence-statuses?ids[]=$agent_id&module=absence");
+        $this->client->request('GET', "/absence-statuses?ids[]=$agent_id&module=absence");
+        $crawler = $this->jsonHtmlCrawler();
 
         $statuses_element = $crawler->filter('#validation-state');
 
@@ -55,7 +56,8 @@ class AbsenceControllerAbsenceStatusesTest extends PLBWebTestCase
 
         // request /absence-statuses
         $this->logInAgent($loggedin, $loggedin->getACL());
-        $crawler = $this->client->request('GET', "/absence-statuses?ids[]=$agent_id&module=absence");
+        $this->client->request('GET', "/absence-statuses?ids[]=$agent_id&module=absence");
+        $crawler = $this->jsonHtmlCrawler();
 
         $statuses_elements = $crawler->filter('select#validation-state option');
 
@@ -82,7 +84,8 @@ class AbsenceControllerAbsenceStatusesTest extends PLBWebTestCase
 
         // request /absence-statuses
         $this->logInAgent($loggedin, $loggedin->getACL());
-        $crawler = $this->client->request('GET', "/absence-statuses?ids[]=$agent_id&module=absence");
+        $this->client->request('GET', "/absence-statuses?ids[]=$agent_id&module=absence");
+        $crawler = $this->jsonHtmlCrawler();
 
         $statuses_elements = $crawler->filter('select#validation-state option');
 
@@ -111,7 +114,8 @@ class AbsenceControllerAbsenceStatusesTest extends PLBWebTestCase
 
         // request /absence-statuses
         $this->logInAgent($loggedin, $loggedin->getACL());
-        $crawler = $this->client->request('GET', "/absence-statuses?ids[]=$agent_id&module=absence");
+        $this->client->request('GET', "/absence-statuses?ids[]=$agent_id&module=absence");
+        $crawler = $this->jsonHtmlCrawler();
 
         $statuses_elements = $crawler->filter('select#validation-state option');
 
@@ -140,7 +144,8 @@ class AbsenceControllerAbsenceStatusesTest extends PLBWebTestCase
 
         // request /absence-statuses
         $this->logInAgent($loggedin, $loggedin->getACL());
-        $crawler = $this->client->request('GET', "/absence-statuses?ids[]=$agent_id&module=absence");
+        $this->client->request('GET', "/absence-statuses?ids[]=$agent_id&module=absence");
+        $crawler = $this->jsonHtmlCrawler();
 
         $statuses_element = $crawler->filter('#validation-state');
 
@@ -162,7 +167,8 @@ class AbsenceControllerAbsenceStatusesTest extends PLBWebTestCase
 
         // request /absence-statuses
         $this->logInAgent($loggedin, $loggedin->getACL());
-        $crawler = $this->client->request('GET', "/absence-statuses?ids[]=$agent_id&module=absence&id=$absence_id");
+        $this->client->request('GET', "/absence-statuses?ids[]=$agent_id&module=absence&id=$absence_id");
+        $crawler = $this->jsonHtmlCrawler();
 
         $statuses_element = $crawler->filter('#validation-state');
 
@@ -187,7 +193,8 @@ class AbsenceControllerAbsenceStatusesTest extends PLBWebTestCase
 
         // request /absence-statuses
         $this->logInAgent($loggedin, $loggedin->getACL());
-        $crawler = $this->client->request('GET', "/absence-statuses?ids[]=$agent_id&module=absence&id=$absence_id");
+        $this->client->request('GET', "/absence-statuses?ids[]=$agent_id&module=absence&id=$absence_id");
+        $crawler = $this->jsonHtmlCrawler();
 
         $statuses_elements = $crawler->filter('select#validation-state option');
 
@@ -216,7 +223,8 @@ class AbsenceControllerAbsenceStatusesTest extends PLBWebTestCase
 
         // request /absence-statuses
         $this->logInAgent($loggedin, $loggedin->getACL());
-        $crawler = $this->client->request('GET', "/absence-statuses?ids[]=$agent_id&module=absence&id=$absence_id");
+        $this->client->request('GET', "/absence-statuses?ids[]=$agent_id&module=absence&id=$absence_id");
+        $crawler = $this->jsonHtmlCrawler();
 
         $statuses_elements = $crawler->filter('select#validation-state option');
 
@@ -247,7 +255,8 @@ class AbsenceControllerAbsenceStatusesTest extends PLBWebTestCase
 
         // request /absence-statuses
         $this->logInAgent($loggedin, $loggedin->getACL());
-        $crawler = $this->client->request('GET', "/absence-statuses?ids[]=$agent_id&module=absence&id=$absence_id");
+        $this->client->request('GET', "/absence-statuses?ids[]=$agent_id&module=absence&id=$absence_id");
+        $crawler = $this->jsonHtmlCrawler();
 
         $statuses_elements = $crawler->filter('select#validation-state option');
 
@@ -278,7 +287,8 @@ class AbsenceControllerAbsenceStatusesTest extends PLBWebTestCase
 
         // request /absence-statuses
         $this->logInAgent($loggedin, $loggedin->getACL());
-        $crawler = $this->client->request('GET', "/absence-statuses?ids[]=$agent_id&module=absence&id=$absence_id");
+        $this->client->request('GET', "/absence-statuses?ids[]=$agent_id&module=absence&id=$absence_id");
+        $crawler = $this->jsonHtmlCrawler();
 
         $statuses_element = $crawler->filter('#validation-state');
 
@@ -301,7 +311,8 @@ class AbsenceControllerAbsenceStatusesTest extends PLBWebTestCase
 
         // request /absence-statuses
         $this->logInAgent($loggedin, $loggedin->getACL());
-        $crawler = $this->client->request('GET', "/absence-statuses?ids[]=$agent_id&module=absence&id=$absence_id");
+        $this->client->request('GET', "/absence-statuses?ids[]=$agent_id&module=absence&id=$absence_id");
+        $crawler = $this->jsonHtmlCrawler();
 
         $statuses_element = $crawler->filter('#validation-state');
 
@@ -326,7 +337,8 @@ class AbsenceControllerAbsenceStatusesTest extends PLBWebTestCase
 
         // request /absence-statuses
         $this->logInAgent($loggedin, $loggedin->getACL());
-        $crawler = $this->client->request('GET', "/absence-statuses?ids[]=$agent_id&module=absence&id=$absence_id");
+        $this->client->request('GET', "/absence-statuses?ids[]=$agent_id&module=absence&id=$absence_id");
+        $crawler = $this->jsonHtmlCrawler();
 
         $statuses_elements = $crawler->filter('select#validation-state option');
 
@@ -355,7 +367,8 @@ class AbsenceControllerAbsenceStatusesTest extends PLBWebTestCase
 
         // request /absence-statuses
         $this->logInAgent($loggedin, $loggedin->getACL());
-        $crawler = $this->client->request('GET', "/absence-statuses?ids[]=$agent_id&module=absence&id=$absence_id");
+        $this->client->request('GET', "/absence-statuses?ids[]=$agent_id&module=absence&id=$absence_id");
+        $crawler = $this->jsonHtmlCrawler();
 
         $statuses_elements = $crawler->filter('select#validation-state option');
 
@@ -386,7 +399,8 @@ class AbsenceControllerAbsenceStatusesTest extends PLBWebTestCase
 
         // request /absence-statuses
         $this->logInAgent($loggedin, $loggedin->getACL());
-        $crawler = $this->client->request('GET', "/absence-statuses?ids[]=$agent_id&module=absence&id=$absence_id");
+        $this->client->request('GET', "/absence-statuses?ids[]=$agent_id&module=absence&id=$absence_id");
+        $crawler = $this->jsonHtmlCrawler();
 
         $statuses_elements = $crawler->filter('select#validation-state option');
 
@@ -417,7 +431,8 @@ class AbsenceControllerAbsenceStatusesTest extends PLBWebTestCase
 
         // request /absence-statuses
         $this->logInAgent($loggedin, $loggedin->getACL());
-        $crawler = $this->client->request('GET', "/absence-statuses?ids[]=$agent_id&module=absence&id=$absence_id");
+        $this->client->request('GET', "/absence-statuses?ids[]=$agent_id&module=absence&id=$absence_id");
+        $crawler = $this->jsonHtmlCrawler();
 
         $statuses_elements = $crawler->filter('select#validation-state option');
 
@@ -445,7 +460,8 @@ class AbsenceControllerAbsenceStatusesTest extends PLBWebTestCase
 
         // request /absence-statuses
         $this->logInAgent($loggedin, $loggedin->getACL());
-        $crawler = $this->client->request('GET', "/absence-statuses?ids[]=$agent_id&module=absence&id=$absence_id");
+        $this->client->request('GET', "/absence-statuses?ids[]=$agent_id&module=absence&id=$absence_id");
+        $crawler = $this->jsonHtmlCrawler();
 
         $statuses_element = $crawler->filter('#validation-state');
 
@@ -470,7 +486,8 @@ class AbsenceControllerAbsenceStatusesTest extends PLBWebTestCase
 
         // request /absence-statuses
         $this->logInAgent($loggedin, $loggedin->getACL());
-        $crawler = $this->client->request('GET', "/absence-statuses?ids[]=$agent_id&module=absence&id=$absence_id");
+        $this->client->request('GET', "/absence-statuses?ids[]=$agent_id&module=absence&id=$absence_id");
+        $crawler = $this->jsonHtmlCrawler();
 
         $statuses_element = $crawler->filter('#validation-state');
 
@@ -496,7 +513,8 @@ class AbsenceControllerAbsenceStatusesTest extends PLBWebTestCase
 
         // request /absence-statuses
         $this->logInAgent($loggedin, $loggedin->getACL());
-        $crawler = $this->client->request('GET', "/absence-statuses?ids[]=$agent_id&module=absence&id=$absence_id");
+        $this->client->request('GET', "/absence-statuses?ids[]=$agent_id&module=absence&id=$absence_id");
+        $crawler = $this->jsonHtmlCrawler();
 
         $statuses_elements = $crawler->filter('select#validation-state option');
 
@@ -527,7 +545,8 @@ class AbsenceControllerAbsenceStatusesTest extends PLBWebTestCase
 
         // request /absence-statuses
         $this->logInAgent($loggedin, $loggedin->getACL());
-        $crawler = $this->client->request('GET', "/absence-statuses?ids[]=$agent_id&module=absence&id=$absence_id");
+        $this->client->request('GET', "/absence-statuses?ids[]=$agent_id&module=absence&id=$absence_id");
+        $crawler = $this->jsonHtmlCrawler();
 
         $statuses_elements = $crawler->filter('select#validation-state option');
 
@@ -558,7 +577,8 @@ class AbsenceControllerAbsenceStatusesTest extends PLBWebTestCase
 
         // request /absence-statuses
         $this->logInAgent($loggedin, $loggedin->getACL());
-        $crawler = $this->client->request('GET', "/absence-statuses?ids[]=$agent_id&module=absence&id=$absence_id");
+        $this->client->request('GET', "/absence-statuses?ids[]=$agent_id&module=absence&id=$absence_id");
+        $crawler = $this->jsonHtmlCrawler();
 
         $statuses_elements = $crawler->filter('select#validation-state option');
 

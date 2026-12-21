@@ -22,9 +22,7 @@ class ConfigController extends BaseController
         // Temporary folder
         $tmp_dir=sys_get_temp_dir();
 
-        $url = $this->entityManager->getRepository(Config::class)
-            ->findOneBy(['nom' => 'URL'])
-            ->getValue();
+        $url = $request->getUriForPath('');
 
         $technical = $request->attributes->get('options') == 'technical' ? 1 : 0;
 

@@ -4,15 +4,14 @@ namespace App\Controller;
 
 use App\Controller\BaseController;
 use App\Entity\AbsenceDocument;
-use App\Service\ClamAvScanner;
 use App\Service\AbsenceDocumentFileValidator;
+use App\Service\ClamAvScanner;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
-use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\Routing\Annotation\Route;
 
@@ -33,19 +32,24 @@ class AbsenceDocumentController extends BaseController
     }
 
     #[Route(path: '/absences/document/{id}/delete', name: 'absences.document.delete', methods: ['POST'])]
-    public function delete(Request $request, Session $session): RedirectResponse|Response
+    public function delete(Request $request, Session $session): Response
     {
         if (!$this->csrf_protection($request)) {
-            return $this->redirectToRoute('access-denied');
+            return new Response('CSRF token error', Response::HTTP_FORBIDDEN);
         }
 
         $id = $request->attributes->get('id');
         $ad = $this->entityManager->getRepository(AbsenceDocument::class)->find($id);
+
+        if (!$ad) {
+            return new Response('Document not found', Response::HTTP_NOT_FOUND);
+        }
+
         $ad->deleteFile();
         $this->entityManager->remove($ad);
         $this->entityManager->flush();
-        $response = new Response();
-        return $response;
+
+        return $this->json(['id' => (int) $id]);
     }
 
    #[Route(path: '/absences/document/{id_absence}', name: 'absences.document.add', methods: ['POST'])]
