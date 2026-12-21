@@ -10,6 +10,8 @@ class AjaxControllerSanitizeHtmlTest extends PLBWebTestCase
 {
     public function testSanitizeHtml(): void
     {
+        // Logins are unique: remove the agents of the previous tests
+        $this->builder->delete(Agent::class);
         $agent = $this->builder->build(Agent::class, ['login' => 'sanitizehtml']);
         $this->logInAgent($agent, [99, 100]);
 
