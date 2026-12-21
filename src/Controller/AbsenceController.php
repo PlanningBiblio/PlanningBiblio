@@ -991,7 +991,7 @@ class AbsenceController extends BaseController
 
     }
 
-    private function update(Request $request)
+    private function update(Request $request): Response
     {
         $session = $request->getSession();
 
