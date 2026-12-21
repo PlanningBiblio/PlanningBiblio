@@ -459,7 +459,7 @@ $(function() {
 
     $.ajax({
       url: url('planningjob/contextmenu'),
-      datatype: "json",
+      dataType: 'json',
       data: {cellule: cellule, CSRFToken: CSRFToken, date: date, debut: debut, fin: fin, poste: poste, site: site, perso_nom: perso_nom_origine, perso_id:perso_id_origine},
       type: "get",
       success: function(result){
@@ -1639,10 +1639,10 @@ function verif_categorieA(){
   $.ajax({
     url: url('planning/end-of-service/check'),
     type: 'get',
-    datatype: 'json',
+    dataType: 'json',
     data: {date: date, site: site},
     success: function(result) {
-      if(result == 'false') {
+      if (result === false) {
         if ($('#alert-stack-top-center div.alert').length == 0) {
           stackAlert('Attention, pas d\'agent de catégorie A en fin de service.', 'error', 0);
         }
