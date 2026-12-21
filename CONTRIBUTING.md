@@ -277,26 +277,53 @@ This needs to be run every time new translation messages are added to files. It 
 * Dates: when the template has the raw value, prefer a `data-order` attribute on the cell (e.g. `<td data-order="{{ start | date('Y-m-d') }}">{{ start | date('d/m/Y') }}</td>`) to a `dataTableDateFR` class on the header: the sort does not depend on the displayed format.
 * The full documentation is at the top of `public/js/datatables-init.js`; the sort functions of the `dataTable…FR` classes are in `public/js/dataTables.sort.js`.
 
-## AJAX errors
+## AJAX requests
+
+An AJAX request can receive something else than the response of Planno: an error page, or a page returned with status 200 by a reverse proxy (e.g. the Anubis anti-bot challenge). It must never be taken for the expected result.
+
+### Requests
+
+* Always use `$.ajax()` with `dataType: 'json'` (and not `.load()`, `$.get()`, `$.post()`): a response which is not JSON then goes to the `error` callback. Mind the case: `datatype` is ignored by jQuery.
+* Do not call `JSON.parse()` in the `success` callback: jQuery has already decoded the response.
+
+### Responses
+
+* Answer in JSON on success: `return $this->json($data);` (an object, an array, a string or a boolean, never an empty body).
+* For an HTML fragment inserted into the page, render the template with `return $this->outputJson('template.html.twig');` (`BaseController`), which returns `{"html": "..."}`, and insert `result.html`.
+* Return errors as a short plain text message with an error status code (4xx, 5xx), never with status 200 and never as an HTML page (no redirection to the "access denied" page).
+
+### Errors
 
 * In the `error` callbacks, never display `jqXHR.responseText` directly: use `ajaxErrorMessage(jqXHR)` (`public/js/CJScript.js`).
 * It returns the message sent by the server when it is plain text, a generic translated message when the response is an HTML page or is empty (the response is then logged in the browser console), and a "session expired" message on HTTP 401 (`LoginListener` returns 401 to AJAX requests without session).
-* On the server side, return errors as a short plain text message with an error status code (4xx, 5xx), never with status 200.
-* For JSON responses, use `dataType: 'json'` rather than `JSON.parse()`: invalid responses then go to the `error` callback.
 
 ```js
 $.ajax({
-  url: url('planning/notes'),
-  type: 'post',
+  url: url('absence-statuses'),
   dataType: 'json',
   data: {...},
-  success: function(result) {...},
+  success: function(result) {
+    $('#validation-statuses').html(result.html);
+  },
   error: function(jqXHR) {
     stackAlert(ajaxErrorMessage(jqXHR), 'error');
     // or with a context: stackAlert('Une erreur est survenue lors de l\'enregistrement.\n' + ajaxErrorMessage(jqXHR), 'error');
   }
 });
 ```
+
+```php
+#[Route(path: '/absence-statuses', name: 'absence.statuses', methods: ['GET'])]
+public function statuses(Request $request): JsonResponse
+{
+    // ...
+    $this->templateParams([...]);
+
+    return $this->outputJson('common/validation-statuses.html.twig');
+}
+```
+
+`tests/CodingStandards/AjaxJsonTest.php` fails when an AJAX request does not declare `dataType: 'json'`, or when a jQuery shorthand (`.load()`, `$.get()`, `$.post()`, `$.getJSON()`) is used.
 
 ## URLs
 
