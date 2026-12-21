@@ -52,6 +52,7 @@
       // Enregistrement des données en ajax 
       $.ajax({
         url: url('framework-table/save-line'),
+        dataType: 'json',
         type: "post",
         data: data,
         success: function(){
@@ -103,7 +104,7 @@
       </li>
 
       <li class="nav-item ms-auto" role="button">
-        <button class="nav-link" onclick="window.location.href='/framework'" id="cancel-tab" type="button">
+        <button class="nav-link" onclick="window.location.href='{{ asset("framework") }}'" id="cancel-tab" type="button">
           {% trans %}Back{% endtrans %}
         </button>
       </li>

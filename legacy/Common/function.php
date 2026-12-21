@@ -1061,10 +1061,12 @@ function html_entity_decode_latin1($n)
 /**
  * Log le login tenté et l'adresse IP du client dans la table ip_blocker pour bloquer si trop d'échec
  * @param string $login : login saisi par l'utilisateur
+ * @param string $CSRFToken
+ * @param string $ip : adresse IP du client (Request::getClientIp())
  * @param int config IPBlocker-TimeChecked : période en minutes pendant laquelle on recherche les échecs
  * @param int config IPBlocker-Attempts : nombre d'échecs autorisés
  */
-function loginFailed($login, $CSRFToken): void
+function loginFailed($login, $CSRFToken, string $ip): void
 {
     // Recherche le nombre de login failed lors des $seconds dernières secondes
     $seconds=$GLOBALS['config']['IPBlocker-TimeChecked']*60;
@@ -1072,12 +1074,12 @@ function loginFailed($login, $CSRFToken): void
 
     $timestamp=date("Y-m-d H:i:s", strtotime(" -$seconds seconds"));
     $db=new db();
-    $db->select2("ip_blocker", null, array("ip"=>$_SERVER['REMOTE_ADDR'], "status"=>"failed", "timestamp"=> ">=$timestamp"));
+    $db->select2('ip_blocker', null, ['ip' => $ip, 'status' => 'failed', 'timestamp' => ">=$timestamp"]);
     // S'il y a eu $attempts -1 echecs lors des $seconds dernières secondes, on block l'accès
     $status=$db->nb>=$attempts?"blocked":"failed";
 
     // Insertion dans la base de données
-    $insert=array("ip"=>$_SERVER['REMOTE_ADDR'], "login"=>$login, "status"=>$status);
+    $insert = ['ip' => $ip, 'login' => $login, 'status'=> $status];
     $db=new db();
     $db->CSRFToken = $CSRFToken;
     $db->insert("ip_blocker", $insert);
@@ -1086,10 +1088,12 @@ function loginFailed($login, $CSRFToken): void
 /**
  * Log le login et l'adresse IP du client dans la table ip_blocker pour informations
  * @param string $login : login saisi par l'utilisateur
+ * @param string $CSRFToken
+ * @param string $ip : adresse IP du client (Request::getClientIp())
  */
-function loginSuccess($login, $CSRFToken): void
+function loginSuccess($login, $CSRFToken, string $ip): void
 {
-    $insert=array("ip"=>$_SERVER['REMOTE_ADDR'], "login"=>$login, "status"=>"success");
+    $insert = ['ip' => $ip, 'login' => $login, 'status' => 'success'];
     $db=new db();
     $db->CSRFToken = $CSRFToken;
     $db->insert("ip_blocker", $insert);

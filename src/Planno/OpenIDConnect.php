@@ -42,7 +42,7 @@ class OpenIDConnect
             );
 
             $oidc->addScope(['openid', 'email', 'profile']);
-            $oidc->setRedirectURL(rtrim($this->config['URL'], '/') . '/login');
+            $oidc->setRedirectURL($request->getUriForPath('/login'));
 
             if (!empty($this->ca_cert)) {
                 $oidc->setCertPath($this->ca_cert);
@@ -90,7 +90,7 @@ class OpenIDConnect
                 $oidc->setCertPath($this->ca_cert);
             }
 
-            $oidc->signOut($oidcToken, $this->config['URL'] . '/logout');
+            $oidc->signOut($oidcToken, $request->getUriForPath('/logout'));
 
         } catch (Exception $e) {
             return false;

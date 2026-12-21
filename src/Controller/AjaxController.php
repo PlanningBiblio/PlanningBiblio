@@ -29,15 +29,11 @@ class AjaxController extends BaseController
 {
 
     #[Route(path: '/ajax/sanitize-html', name: 'ajax.sanitizehtml', methods: ['POST'])]
-    public function ajax_sanitize_html(Request $request): Response
+    public function ajax_sanitize_html(Request $request): JsonResponse
     {
         $text = $request->get('text');
-        $response = new Response();
-        $sanitized = sanitize_html($text);
-        $response->setContent($sanitized);
-        $response->setStatusCode(200);
 
-        return $response;
+        return $this->json(sanitize_html($text));
     }
 
     #[Route(path: '/ajax/agents-by-sites', name: 'ajax.agentsbysites', methods: ['GET'])]

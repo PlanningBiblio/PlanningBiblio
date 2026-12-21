@@ -27,7 +27,16 @@ $(document).ready(function(){
       site = $('input[name="site"]').val();
       CSRFSession = $('input[name="CSRFSession"]').val();
       params = '?date=' + date + '&site=' + site + '&CSRFToken=' + CSRFSession;
-      $('#model-selection').load('/modelform' + params);
+      $.ajax({
+        url: url('modelform') + params,
+        dataType: 'json',
+        success: function(result) {
+          $('#model-selection').html(result.html);
+        },
+        error: function(jqXHR) {
+          stackAlert(ajaxErrorMessage(jqXHR), 'error');
+        }
+      });
       $('#import-model-modal').modal('show');
       return false;
     }
@@ -54,7 +63,7 @@ $(document).ready(function(){
     $.ajax({
         url: url('ajax/sanitize-html'),
         type: 'POST',
-        dataType: 'html',
+        dataType: 'json',
         async: false,
         data: {text: modelName},
         success: function(result){
@@ -88,7 +97,7 @@ $(document).ready(function(){
         }
       },
       error: function(jqXHR, textStatus, errorThrown){
-        stackAlert(result.responseText, 'error');
+        stackAlert(ajaxErrorMessage(jqXHR), 'error');
       }
     });
   };
@@ -136,7 +145,7 @@ $(document).ready(function(){
         afficheTableauxDiv();
       },
       error: function(result){
-	      stackAlert(result.responseText, 'error');
+	      stackAlert(ajaxErrorMessage(result), 'error');
       }
     });
   }
@@ -450,7 +459,7 @@ $(function() {
 
     $.ajax({
       url: url('planningjob/contextmenu'),
-      datatype: "json",
+      dataType: 'json',
       data: {cellule: cellule, CSRFToken: CSRFToken, date: date, debut: debut, fin: fin, poste: poste, site: site, perso_nom: perso_nom_origine, perso_id:perso_id_origine},
       type: "get",
       success: function(result){
@@ -505,7 +514,7 @@ $(function() {
       },
 
       error: function(result){
-        stackAlert('Impossible d\'afficher le menu des agents.\n' + result.responseText, 'error');
+        stackAlert('Impossible d\'afficher le menu des agents.\n' + ajaxErrorMessage(result), 'error');
       }
     });
     return false ;
@@ -1157,7 +1166,7 @@ function appelDispo(site,siteNom,poste,posteNom,date,debut,fin,agents) {
     },
 
     error: function(result) {
-      stackAlert(result.responseText, 'error');
+      stackAlert(ajaxErrorMessage(result), 'error');
     }
   });
 }
@@ -1573,12 +1582,15 @@ function planningNotifications(date, site, CSRFToken) {
     success: function(result) {
     },
     error: function(result) {
-      stackAlert(result.responseText, 'error');
+      stackAlert(ajaxErrorMessage(result), 'error');
     }
   });
 }
 
 // refresh_poste : Actualise le planning en cas de modification
+// The error is displayed only once while the refresh keeps failing.
+var refresh_poste_failed = false;
+
 function refresh_poste() {
   if($('#planning-data').attr('data-verrou') == 0) {
     return false;
@@ -1595,6 +1607,8 @@ function refresh_poste() {
       },
   
       success: function(result) {
+        refresh_poste_failed = false;
+
         if (validation && result != validation) {
           window.location.reload(false);
         } else {
@@ -1603,7 +1617,10 @@ function refresh_poste() {
       },
 
       error: function(result) {
-        stackAlert(result.responseText, 'error');
+        if (!refresh_poste_failed) {
+          stackAlert(ajaxErrorMessage(result), 'error');
+          refresh_poste_failed = true;
+        }
         setTimeout('refresh_poste()', 30000);
     }
   });
@@ -1622,10 +1639,10 @@ function verif_categorieA(){
   $.ajax({
     url: url('planning/end-of-service/check'),
     type: 'get',
-    datatype: 'json',
+    dataType: 'json',
     data: {date: date, site: site},
     success: function(result) {
-      if(result == 'false') {
+      if (result === false) {
         if ($('#alert-stack-top-center div.alert').length == 0) {
           stackAlert('Attention, pas d\'agent de catégorie A en fin de service.', 'error', 0);
         }
@@ -1648,7 +1665,7 @@ function showInformationMessages(messages){
   $.ajax({
     url: url('ajax/sanitize-html'),
     type: 'POST',
-    dataType: 'html',
+    dataType: 'json',
     async: false,
     data: {text: msg},
     success: function(result) {

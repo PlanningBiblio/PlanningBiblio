@@ -4,9 +4,6 @@ namespace App\EventListener;
 
 use App\Entity\Config;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Component\HttpFoundation\RedirectResponse;
-use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 
 class UrlListener
@@ -20,22 +17,31 @@ class UrlListener
 
     public function onKernelRequest(RequestEvent $event): void
     {
+        if (!$event->isMainRequest()) {
+            return;
+        }
+
+        $request = $event->getRequest();
+
+        // The X-Forwarded-* headers are used only if the request comes
+        // from a trusted proxy (TRUSTED_PROXIES, see config/packages/framework.yaml)
+        $url = $request->getSchemeAndHttpHost() . $request->getBaseUrl();
+
+        // The URL is checked once per session, and again if it changes
+        $session = $request->hasSession() ? $request->getSession() : null;
+        if ($session?->get('checkedUrl') === $url) {
+            return;
+        }
+
         $config = $this->entityManager
             ->getRepository(Config::class)
             ->findOneBy(array('nom' => 'URL'));
 
-        $request = $event->getRequest();
-
-        // See https://github.com/symfony/symfony/pull/38954
-        $request::setTrustedProxies(
-            array($request->server->get('REMOTE_ADDR')),
-            Request::HEADER_X_FORWARDED_TRAEFIK);
-
-        $url = $request->getSchemeAndHttpHost() . $request->getBaseUrl();
-
-        if ($config->getValue() != $url) {
+        if ($config->getValue() !== $url) {
             $config->setValue($url);
             $this->entityManager->flush();
         }
+
+        $session?->set('checkedUrl', $url);
     }
 }

@@ -262,6 +262,7 @@ function addAbsenceDocument(id) {
     form_data.append('_token', $('#_token').val());
     $.ajax({
         url: url('absences/document/' + id),
+        dataType: 'json',
         type: 'POST',
         cache: false,
         contentType: false,
@@ -289,6 +290,7 @@ function addAbsenceDocument(id) {
 function refreshAbsenceDocumentList(id) {
         $.ajax({
             url: url('absences/documents/' + id),
+            dataType: 'json',
             type: 'GET',
             success: function(docs) {
                 listDiv = document.createElement('div');
@@ -309,13 +311,16 @@ function refreshAbsenceDocumentList(id) {
                 for (const doc of docs) {
                     const docDiv = docTemplate.content.firstElementChild.cloneNode(true);
                     docDiv.id = `document_${doc.id}`;
-                    docDiv.querySelector('a').href = `/absences/document/${doc.id}`;
+                    docDiv.querySelector('a').href = url(`absences/document/${doc.id}`);
                     docDiv.querySelector('a').innerText = doc.filename;
                     docDiv.querySelector('button').addEventListener('click', () => { deleteAbsenceDocument(doc.id); });
                     listDiv.append(docDiv);
                 }
                 $("#documentsList").replaceWith(listDiv);
                 return false;
+            },
+            error: function(jqXHR) {
+                stackAlert(ajaxErrorMessage(jqXHR), 'error');
             }
         });
 }
@@ -324,6 +329,7 @@ function deleteAbsenceDocument(id) {
     if (confirm("Êtes vous sûr(e) de vouloir supprimer ce document ?")) {
         $.ajax({
             url: url('absences/document/' + id + '/delete'),
+            dataType: 'json',
             type: 'POST',
             data: {_token: $('#_token').val()},
             success: function(id) {
@@ -331,7 +337,10 @@ function deleteAbsenceDocument(id) {
                     $(this).remove();
                 });
                 return false;
-            }.bind(this, id)
+            }.bind(this, id),
+            error: function(jqXHR) {
+                stackAlert(ajaxErrorMessage(jqXHR), 'error');
+            }
         });
     }
 }
@@ -447,7 +456,7 @@ function resetICSURL(id, nom)
         stackAlert('L\'URL du calendrier a été réinitialisée avec succès');
       },
       error: function(result){
-        stackAlert('Une erreur est survenue lors de la réinitialisation de l\'URL \n' + result.responseText, 'error');
+        stackAlert('Une erreur est survenue lors de la réinitialisation de l\'URL \n' + ajaxErrorMessage(result), 'error');
       }
     });
   }
@@ -493,9 +502,9 @@ function updateAgentsList(me,select_id){
   $.ajax({
     url: url('agent/update-list'),
     type: "get",
+    dataType: "json",
     data: "deleted="+deleted,
     success: function(result){
-      result=JSON.parse(result);
       $("#"+select_id).html("<option value='0'>Tous</option>");
       for(key in result){
         $('#' + select_id).append('<option value="' + result[key]['id'] + '">' + result[key]['nom'] + ' ' + result[key]['prenom'] + '</option>');

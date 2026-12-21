@@ -7,6 +7,7 @@ use App\Planno\Notifier;
 use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
@@ -101,6 +102,17 @@ class BaseController extends AbstractController
     protected function output($templateName)
     {
         return $this->render($templateName, $this->templateParams);
+    }
+
+    /**
+     * Renders an HTML fragment for an AJAX request, in JSON: {"html": "..."}.
+     * The request declares dataType "json": an HTML page returned instead of
+     * the response (error page, page returned by a reverse proxy) then goes
+     * to the error callback instead of being inserted into the page.
+     */
+    protected function outputJson(string $templateName): JsonResponse
+    {
+        return $this->json(['html' => $this->renderView($templateName, $this->templateParams)]);
     }
 
     protected function config($key, $value = null)

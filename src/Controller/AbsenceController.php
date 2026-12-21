@@ -3,20 +3,19 @@
 namespace App\Controller;
 
 use App\Controller\BaseController;
-use App\Entity\AbsenceDocument;
 use App\Entity\Absence;
+use App\Entity\AbsenceDocument;
 use App\Entity\AbsenceReason;
 use App\Entity\Agent;
+use App\Planno\Helper\AbsenceImportCSVHelper;
+use App\Planno\Helper\HourHelper;
 use App\Service\AbsenceDocumentFileValidator;
 use App\Service\ClamAvScanner;
-
-use App\Planno\Helper\HourHelper;
-use App\Planno\Helper\AbsenceImportCSVHelper;
-
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\Routing\Annotation\Route;
-use Symfony\Component\HttpFoundation\Response;
 
 require_once(__DIR__ . '/../../legacy/Class/class.absences.php');
 require_once(__DIR__ . '/../../legacy/Class/class.personnel.php');
@@ -833,7 +832,7 @@ class AbsenceController extends BaseController
     }
 
     #[Route(path: '/absence-statuses', name: 'absence.statuses', methods: ['GET'])]
-    public function absence_validation_statuses(Request $request)
+    public function absence_validation_statuses(Request $request): JsonResponse
     {
         $agent_ids = $request->query->all('ids') ?? array();
         $module = $request->query->get('module');
@@ -842,7 +841,7 @@ class AbsenceController extends BaseController
 
         $this->templateParams($this->getStatusesParams($agent_ids, $module, $entity_id, $workflow));
 
-        return $this->output('/common/validation-statuses.html.twig');
+        return $this->outputJson('/common/validation-statuses.html.twig');
     }
 
     #[Route(path: '/absence/supporting-doc', name: 'absence.supporting_doc', methods: ['POST'])]
@@ -992,7 +991,7 @@ class AbsenceController extends BaseController
 
     }
 
-    private function update(Request $request)
+    private function update(Request $request): Response
     {
         $session = $request->getSession();
 
@@ -1011,7 +1010,6 @@ class AbsenceController extends BaseController
 
         list($hre_debut, $hre_fin) = HourHelper::StartEndFromRequest($request);
 
-        $baseurl = $this->config('URL');
 
         // Absence with several agents.
         $perso_ids = $request->request->all('perso_ids');

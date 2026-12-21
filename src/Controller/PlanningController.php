@@ -20,6 +20,7 @@ use App\Planno\PresentSet;
 use App\Service\PublicHolidayService;
 use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -600,14 +601,14 @@ class PlanningController extends BaseController
     }
 
     #[Route(path: '/modelform', name: 'model.form', methods: ['GET'])]
-    public function model_form(Request $request)
+    public function model_form(Request $request): Response
     {
         $CSRFToken = $request->get('CSRFToken');
         $date = $request->get('date');;
         $site = $request->get('site');
 
         if (!in_array((300+$site), $this->permissions)) {
-            return $this->output('access-denied.html.twig');
+            return new Response($this->translator->trans('Access denied.'), Response::HTTP_FORBIDDEN);
         }
 
         $semaine = " ";
@@ -629,7 +630,7 @@ class PlanningController extends BaseController
             'site'      => $site,
         ));
 
-        return $this->output('planning/poste/model_form.html.twig');
+        return $this->outputJson('planning/poste/model_form.html.twig');
     }
 
     #[Route(path: '/setFramework', name: 'planning.setFramework', methods: ['POST'])]
@@ -811,16 +812,14 @@ class PlanningController extends BaseController
      * Affiche "true" ou "false"
      */
     #[Route(path: '/planning/end-of-service/check', name: 'planning.end_of_service.check', methods: ['GET'])]
-    public function EndOfServiceCheck(Request $request): Response
+    public function EndOfServiceCheck(Request $request): JsonResponse
     {
         $p = new \planning();
         $p->date = $request->get('date');
         $p->site = $request->get('site');
         $p->finDeService();
 
-        $return = (bool) $p->categorieA;
-
-        return new Response(json_encode($return));
+        return $this->json((bool) $p->categorieA);
     }
 
     /*

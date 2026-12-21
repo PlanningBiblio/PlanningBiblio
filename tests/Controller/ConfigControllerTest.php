@@ -21,6 +21,13 @@ class ConfigControllerTest extends PLBWebTestCase
 
     }
 
+    public function testAjaxAccessWithNonLoggedIn(): void {
+        $this->client->xmlHttpRequest('GET', '/config');
+
+        $this->assertEquals(401, $this->client->getResponse()->getStatusCode(), 'AJAX requests from anonymous users get a 401 response');
+        $this->assertEmpty($this->client->getResponse()->getContent());
+    }
+
     public function testAccessWithAuthorizedUser(): void {
 
         $builder = new FixtureBuilder();

@@ -491,6 +491,7 @@ $(function() {
 
     $.ajax({
       url: url('absence/supporting-doc'),
+      dataType: 'json',
       method: 'POST',
       data: 'id=' + id + '&pj=' + pj + '&checked=' + checked + '&CSRFToken=' + CSRFToken,
       success: function(){
@@ -600,9 +601,9 @@ function update_validation_statuses() {
   $.ajax({
     url: url('absence-statuses'),
     data: { ids: perso_ids, module: 'absence', id: absence_id, workflow: workflow },
-    dataType: 'html',
+    dataType: 'json',
     success: function(result){
-      $("#validation-statuses").html(result);
+      $('#validation-statuses').html(result.html);
       highlight($('tr#validation-line'));
     },
     error: function(xhr, ajaxOptions, thrownError) {
@@ -904,7 +905,7 @@ function verif_absences() {
   $.ajax({
     url: url('ajax/holiday-absence-control'),
     type: "get",
-    datatype: "json",
+    dataType: "json",
     data: {
       perso_ids: JSON.stringify(perso_ids),
       id: id,
@@ -917,7 +918,6 @@ function verif_absences() {
     },
     async: false,
     success: function(result){
-      result=JSON.parse(result);
       var admin = result['admin'];
 
       // Contrôle si d'autres absences sont enregistrées
