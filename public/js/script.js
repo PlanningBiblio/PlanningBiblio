@@ -262,6 +262,7 @@ function addAbsenceDocument(id) {
     form_data.append('_token', $('#_token').val());
     $.ajax({
         url: url('absences/document/' + id),
+        dataType: 'json',
         type: 'POST',
         cache: false,
         contentType: false,
@@ -289,6 +290,7 @@ function addAbsenceDocument(id) {
 function refreshAbsenceDocumentList(id) {
         $.ajax({
             url: url('absences/documents/' + id),
+            dataType: 'json',
             type: 'GET',
             success: function(docs) {
                 listDiv = document.createElement('div');
@@ -316,6 +318,9 @@ function refreshAbsenceDocumentList(id) {
                 }
                 $("#documentsList").replaceWith(listDiv);
                 return false;
+            },
+            error: function(jqXHR) {
+                stackAlert(ajaxErrorMessage(jqXHR), 'error');
             }
         });
 }

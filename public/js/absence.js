@@ -491,6 +491,7 @@ $(function() {
 
     $.ajax({
       url: url('absence/supporting-doc'),
+      dataType: 'json',
       method: 'POST',
       data: 'id=' + id + '&pj=' + pj + '&checked=' + checked + '&CSRFToken=' + CSRFToken,
       success: function(){

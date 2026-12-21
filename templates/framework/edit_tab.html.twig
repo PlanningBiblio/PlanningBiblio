@@ -52,6 +52,7 @@
       // Enregistrement des données en ajax 
       $.ajax({
         url: url('framework-table/save-line'),
+        dataType: 'json',
         type: "post",
         data: data,
         success: function(){
