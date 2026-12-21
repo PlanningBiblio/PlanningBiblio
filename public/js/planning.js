@@ -27,7 +27,16 @@ $(document).ready(function(){
       site = $('input[name="site"]').val();
       CSRFSession = $('input[name="CSRFSession"]').val();
       params = '?date=' + date + '&site=' + site + '&CSRFToken=' + CSRFSession;
-      $('#model-selection').load(url('modelform') + params);
+      $.ajax({
+        url: url('modelform') + params,
+        dataType: 'json',
+        success: function(result) {
+          $('#model-selection').html(result.html);
+        },
+        error: function(jqXHR) {
+          stackAlert(ajaxErrorMessage(jqXHR), 'error');
+        }
+      });
       $('#import-model-modal').modal('show');
       return false;
     }
@@ -54,7 +63,7 @@ $(document).ready(function(){
     $.ajax({
         url: url('ajax/sanitize-html'),
         type: 'POST',
-        dataType: 'html',
+        dataType: 'json',
         async: false,
         data: {text: modelName},
         success: function(result){
@@ -1656,7 +1665,7 @@ function showInformationMessages(messages){
   $.ajax({
     url: url('ajax/sanitize-html'),
     type: 'POST',
-    dataType: 'html',
+    dataType: 'json',
     async: false,
     data: {text: msg},
     success: function(result) {

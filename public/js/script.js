@@ -329,6 +329,7 @@ function deleteAbsenceDocument(id) {
     if (confirm("Êtes vous sûr(e) de vouloir supprimer ce document ?")) {
         $.ajax({
             url: url('absences/document/' + id + '/delete'),
+            dataType: 'json',
             type: 'POST',
             data: {_token: $('#_token').val()},
             success: function(id) {
@@ -336,7 +337,10 @@ function deleteAbsenceDocument(id) {
                     $(this).remove();
                 });
                 return false;
-            }.bind(this, id)
+            }.bind(this, id),
+            error: function(jqXHR) {
+                stackAlert(ajaxErrorMessage(jqXHR), 'error');
+            }
         });
     }
 }

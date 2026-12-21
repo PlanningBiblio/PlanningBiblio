@@ -37,7 +37,8 @@ class HolidayControllerAbsenceStatusesTest extends PLBWebTestCase
 
         // request /absence-statuses
         $this->logInAgent($loggedin, $loggedin->getACL());
-        $crawler = $client->request('GET', "/absence-statuses?ids[]=$agent_id&module=holiday&id=$absence_id");
+        $client->request('GET', "/absence-statuses?ids[]=$agent_id&module=holiday&id=$absence_id");
+        $crawler = $this->jsonHtmlCrawler($client);
 
         $statuses_element = $crawler->filter('#validation-state');
 

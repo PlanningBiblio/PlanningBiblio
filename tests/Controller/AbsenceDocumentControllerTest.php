@@ -69,7 +69,7 @@ class AbsenceDocumentControllerTest extends PLBWebTestCase
             '/absences/document/' . $absenceDocument->getId() . '/delete',
             []
         );
-        $this->assertResponseStatusCodeSame(302);
+        $this->assertResponseStatusCodeSame(403);
 
         $crawler = $this->client->request('GET', '/absence/' . $absence->getId());
         $this->assertSelectorCount(1, '#documentsList > div');
@@ -82,6 +82,7 @@ class AbsenceDocumentControllerTest extends PLBWebTestCase
             ['_token' => $token]
         );
         $this->assertResponseIsSuccessful();
+        $this->assertSame(['id' => $absenceDocument->getId()], json_decode($this->client->getResponse()->getContent(), true));
 
         $crawler = $this->client->request('GET', '/absence/' . $absence->getId());
         $this->assertSelectorCount(0, '#documentsList > div');

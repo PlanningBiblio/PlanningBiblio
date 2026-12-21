@@ -23,7 +23,7 @@ class WorkingHourController extends BaseController
     private $workinghours = array();
 
     #[Route(path: '/ajax/workinghour-tables', name: 'ajax.workinghourtables', methods: ['GET'])]
-    public function tables(Request $request)
+    public function tables(Request $request): Response
     {
 
         $nbSemaine = $request->get('weeks');
@@ -118,7 +118,7 @@ class WorkingHourController extends BaseController
                 "temps"          => $temps
             )
         );
-        return $this->output('/workinghour/tables.html.twig');
+        return $this->outputJson('/workinghour/tables.html.twig');
 
     }
 

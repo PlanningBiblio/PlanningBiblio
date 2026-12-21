@@ -601,9 +601,9 @@ function update_validation_statuses() {
   $.ajax({
     url: url('absence-statuses'),
     data: { ids: perso_ids, module: 'absence', id: absence_id, workflow: workflow },
-    dataType: 'html',
+    dataType: 'json',
     success: function(result){
-      $("#validation-statuses").html(result);
+      $('#validation-statuses').html(result.html);
       highlight($('tr#validation-line'));
     },
     error: function(xhr, ajaxOptions, thrownError) {
