@@ -56,6 +56,7 @@ class AjaxErrorMessageTest extends PLBWebTestCase
     public function testAjaxErrorMessage(): void
     {
         $generic = 'Une erreur est survenue. Veuillez réessayer.';
+        $unexpected = 'Réponse inattendue du serveur. Veuillez recharger la page.';
         $expired = 'Votre session a expiré. Veuillez recharger la page.';
 
         // Plain text messages returned by Planno are displayed
@@ -63,8 +64,8 @@ class AjaxErrorMessageTest extends PLBWebTestCase
         $this->assertSame('"used"', $this->ajaxErrorMessage(400, '  "used"  '), 'Plain text message kept and trimmed');
 
         // HTML pages are never displayed
-        $this->assertSame($generic, $this->ajaxErrorMessage(500, '<!DOCTYPE html><html><body>Error</body></html>'), 'Error page not displayed');
-        $this->assertSame($generic, $this->ajaxErrorMessage(200, "\n  <html lang=\"fr\"><body>Login</body></html>"), 'HTML page received with status 200 (parse error) not displayed');
+        $this->assertSame($unexpected, $this->ajaxErrorMessage(500, '<!DOCTYPE html><html><body>Error</body></html>'), 'Error page not displayed');
+        $this->assertSame($unexpected, $this->ajaxErrorMessage(200, "\n  <html lang=\"fr\"><body>Login</body></html>"), 'HTML page received with status 200 (parse error) not displayed');
 
         // Empty response (network error, timeout)
         $this->assertSame($generic, $this->ajaxErrorMessage(0, ''), 'Empty response');

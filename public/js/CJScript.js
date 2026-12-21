@@ -97,7 +97,8 @@ function stackAlert(message, type='success', timeout=7000, position='top-center'
  * Returns the message to display after a failed AJAX request.
  * The server response is returned only if it is a plain text message:
  * an HTML page (error page, login page, page returned by a proxy...)
- * is never displayed. It is logged in the console instead.
+ * is never displayed. It is logged in the console instead, and the user
+ * is asked to reload the page: retrying the action would get the same page.
  * @param object jqXHR : jQuery XHR object given to the error callback
  * @return string
  */
@@ -109,8 +110,13 @@ function ajaxErrorMessage(jqXHR)
 
   const text = $.trim(jqXHR.responseText || '');
 
-  if (text === '' || text.charAt(0) === '<') {
+  if (text.charAt(0) === '<') {
     console.error('AJAX error ' + jqXHR.status + ' ' + jqXHR.statusText, text);
+    return Translator.trans('Unexpected response from the server. Please reload the page.');
+  }
+
+  if (text === '') {
+    console.error('AJAX error ' + jqXHR.status + ' ' + jqXHR.statusText);
     return Translator.trans('An error occurred. Please try again.');
   }
 
