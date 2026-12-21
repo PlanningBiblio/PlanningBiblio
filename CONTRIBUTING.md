@@ -295,7 +295,7 @@ An AJAX request can receive something else than the response of Planno: an error
 ### Errors
 
 * In the `error` callbacks, never display `jqXHR.responseText` directly: use `ajaxErrorMessage(jqXHR)` (`public/js/CJScript.js`).
-* It returns the message sent by the server when it is plain text, a generic translated message when the response is an HTML page or is empty (the response is then logged in the browser console), and a "session expired" message on HTTP 401 (`LoginListener` returns 401 to AJAX requests without session).
+* It returns the message sent by the server when it is plain text, a message asking to reload the page when the response is an HTML page (logged in the browser console), a generic message when the response is empty, and a "session expired" message on HTTP 401 (`LoginListener` returns 401 to AJAX requests without session).
 
 ```js
 $.ajax({

@@ -853,3 +853,7 @@ msgstr "Votre session a expiré. Veuillez recharger la page."
 
 msgid "An error occurred. Please try again."
 msgstr "Une erreur est survenue. Veuillez réessayer."
+
+
+msgid "Unexpected response from the server. Please reload the page."
+msgstr "Réponse inattendue du serveur. Veuillez recharger la page."
