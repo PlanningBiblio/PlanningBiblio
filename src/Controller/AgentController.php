@@ -537,7 +537,7 @@ class AgentController extends BaseController
         $temps = !empty($params['temps']) ? $params['temps'] : [];
 
         // Modification du choix des emplois du temps avec l'option EDTSamedi == 1 (EDT différent les semaines avec samedi travaillé)
-        $eDTSamedi = array_key_exists("EDTSamedi", $params) ? $params['EDTSamedi'] : null;
+        $eDTSamedi = $params['EDTSamedi'] ?? [];
 
         // Modification du choix des emplois du temps avec l'option EDTSamedi == 2 (EDT différent les semaines avec samedi travaillé et les semaines à ouverture restreinte)
         if ($this->config('EDTSamedi') == 2) {
