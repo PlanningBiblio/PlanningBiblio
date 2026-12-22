@@ -548,7 +548,7 @@ class AgentController extends BaseController
                 }
             }
         }
-
+        
         $firstMonday = array_key_exists("premierLundi", $params) ? $params['premierLundi'] : null;
         $lastMonday = array_key_exists("dernierLundi", $params) ? $params['dernierLundi'] : null;
 

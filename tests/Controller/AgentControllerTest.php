@@ -1,6 +1,7 @@
 <?php
 
 use App\Entity\Agent;
+use App\Entity\SaturdayWorkingHours;
 use Tests\FixtureBuilder;
 use Tests\PLBWebTestCase; 
 
@@ -351,6 +352,264 @@ class AgentControllerTest extends PLBWebTestCase
         $this->assertStringContainsString('Site 1', $result->text('Node does not exist', false));
         $this->assertStringNotContainsString('Site 2', $result->text('Node does not exist', false));
 
+    }
+
+    public function testAddEDTSamediOffPost(): void
+    {
+        $entityManager = $this->entityManager;
+
+        $configEDTSamedi = $this->config->findOneBy(['nom' => 'EDTSamedi']);
+        $configPLHebdo = $this->config->findOneBy(['nom' => 'PlanningHebdo']);
+
+        $configEDTSamedi->setValue('0');
+        $configPLHebdo->setValue('0');
+
+        $entityManager->persist($configEDTSamedi);
+        $entityManager->persist($configPLHebdo);
+        $entityManager->flush();
+
+        $builder = new FixtureBuilder();
+        $builder->delete(Agent::class);
+        $agent = $builder->build(Agent::class, [
+            'login' => 'jdupont', 'nom' => 'Dupont', 'prenom' => 'Jean',
+            'mail' => 'jdupont@mail.fr', 'droits' => [4,21,99,100]
+        ]);
+
+        $this->logInAgent($agent, $agent->getACL());
+
+        // Get CSRFToken
+        $crawler = $this->client->request('GET', '/agent/add');
+        $extract_result = $crawler->filter('input#_token')->extract(array('value'));
+        $token = $extract_result[0];
+
+        $formData = [
+            '_token' => $token,
+            'nom' => 'Boivin',
+            'prenom' => 'Karel',
+            'login' => 'karel.boivin',
+            'droits' => array(100,99),
+            'mail' => 'kboivin@mail.fr',
+            'statut' => 'cbjncdk',
+            'categorie' => 'dadczz',
+            'service' => 'zedcscq',
+            'arrivee' => '',
+            'depart' => '',
+            'postes' => '[]',
+            'action' => 'add',
+            'actif' => 1,
+            'commentaires' => '',
+            'last_login' => '',
+            'heures_hebdo' => '',
+            'heures_travail' => '',
+            'sites' => [2, 4],
+            'temps' => [
+                0 => [0 => '09:00', 1 => '12:00', 2 => '13:00', 3 => '17:00'],
+                1 => [0 => '09:00', 1 => '12:00', 2 => '13:00', 3 => '17:00'],
+                2 => [0 => '09:00', 1 => '12:00', 2 => '13:00', 3 => '17:00'],
+                3 => [0 => '09:00', 1 => '12:00', 2 => '13:00', 3 => '17:00'],
+                4 => [0 => '09:00', 1 => '12:00', 2 => '13:00', 3 => '17:00'],
+            ],
+            'informations' => '',
+            'recup' => '',
+            'supprime' => '',
+            'mailsResponsables' => '',
+            'matricule' => '',
+            'code_ics' => '',
+            'url_ics' => '',
+            'check_ics' => '',
+            'check_hamac' => '',
+            'conges_credit' => '',
+            'conges_reliquat' => '',
+            'conges_anticipation' => '',
+            'comp_time' => '',
+            'conges_annuel' => '',
+            'managers' => '',
+            'managed' => '',
+        ];
+
+        $this->client->request('POST', '/agent', $formData);
+        $this->assertResponseStatusCodeSame(302);
+
+        $info = $entityManager->getRepository(Agent::class)->findOneBy(array('nom' => 'Boivin'));
+        $hours = [['09:00:00', '12:00:00', '13:00:00', '17:00:00'],['09:00:00', '12:00:00', '13:00:00', '17:00:00'],['09:00:00', '12:00:00', '13:00:00', '17:00:00'],['09:00:00', '12:00:00', '13:00:00', '17:00:00'],['09:00:00', '12:00:00', '13:00:00', '17:00:00']];
+
+        $this->assertEquals($hours, $info->getWorkingHours(), 'Working hours');
+    }
+
+    public function testAddEDTSamedi1EmptyPost(): void
+    {
+        $entityManager = $this->entityManager;
+
+        $configEDTSamedi = $this->config->findOneBy(['nom' => 'EDTSamedi']);
+        $configPLHebdo = $this->config->findOneBy(['nom' => 'PlanningHebdo']);
+
+        $configEDTSamedi->setValue('1');
+        $configPLHebdo->setValue('0');
+
+        $entityManager->persist($configEDTSamedi);
+        $entityManager->persist($configPLHebdo);
+        $entityManager->flush();
+
+        $builder = new FixtureBuilder();
+        $builder->delete(Agent::class);
+        $agent = $builder->build(Agent::class, [
+            'login' => 'jdupont', 'nom' => 'Dupont', 'prenom' => 'Jean',
+            'mail' => 'jdupont@mail.fr', 'droits' => [4,21,99,100]
+        ]);
+
+        $this->logInAgent($agent, $agent->getACL());
+
+        // Get CSRFToken
+        $crawler = $this->client->request('GET', '/agent/add');
+        $extract_result = $crawler->filter('input#_token')->extract(array('value'));
+        $token = $extract_result[0];
+
+        $formData = [
+            '_token' => $token,
+            'nom' => 'Boivin',
+            'prenom' => 'Karel',
+            'login' => 'karel.boivin',
+            'droits' => array(100,99),
+            'mail' => 'kboivin@mail.fr',
+            'statut' => 'cbjncdk',
+            'categorie' => 'dadczz',
+            'service' => 'zedcscq',
+            'arrivee' => '',
+            'depart' => '',
+            'postes' => '[]',
+            'action' => 'add',
+            'actif' => 1,
+            'commentaires' => '',
+            'last_login' => '',
+            'heures_hebdo' => '',
+            'heures_travail' => '',
+            'sites' => [2, 4],
+            'temps' => [
+                0 => [0 => '09:00', 1 => '12:00', 2 => '13:00', 3 => '17:00'],
+                1 => [0 => '09:00', 1 => '12:00', 2 => '13:00', 3 => '17:00'],
+                2 => [0 => '09:00', 1 => '12:00', 2 => '13:00', 3 => '17:00'],
+                3 => [0 => '09:00', 1 => '12:00', 2 => '13:00', 3 => '17:00'],
+                4 => [0 => '09:00', 1 => '12:00', 2 => '13:00', 3 => '17:00'],
+            ],
+            'informations' => '',
+            'recup' => '',
+            'supprime' => '',
+            'mailsResponsables' => '',
+            'matricule' => '',
+            'code_ics' => '',
+            'url_ics' => '',
+            'check_ics' => '',
+            'check_hamac' => '',
+            'conges_credit' => '',
+            'conges_reliquat' => '',
+            'conges_anticipation' => '',
+            'comp_time' => '',
+            'conges_annuel' => '',
+            'managers' => '',
+            'managed' => '',
+        ];
+
+        $this->client->request('POST', '/agent', $formData);
+        $this->assertResponseStatusCodeSame(302);
+
+        $hours = [['09:00:00', '12:00:00', '13:00:00', '17:00:00'],['09:00:00', '12:00:00', '13:00:00', '17:00:00'],['09:00:00', '12:00:00', '13:00:00', '17:00:00'],['09:00:00', '12:00:00', '13:00:00', '17:00:00'],['09:00:00', '12:00:00', '13:00:00', '17:00:00']];
+
+        $info = $entityManager->getRepository(Agent::class)->findOneBy(array('nom' => 'Boivin'));
+        $id = $info->getId();
+
+        $this->assertEquals($hours, $info->getWorkingHours(), 'Working hours');
+
+        $saturdays = $entityManager->getRepository(SaturdayWorkingHours::class)->findBy(['perso_id' => $id]);
+        $this->assertEmpty($saturdays, 'EDTSamedi empty');
+    }
+
+
+    public function testAddEDTSamedi1NotEmptyPost(): void
+    {
+        $entityManager = $this->entityManager;
+
+        $configEDTSamedi = $this->config->findOneBy(['nom' => 'EDTSamedi']);
+        $configPLHebdo = $this->config->findOneBy(['nom' => 'PlanningHebdo']);
+
+        $configEDTSamedi->setValue('1');
+        $configPLHebdo->setValue('0');
+
+        $entityManager->persist($configEDTSamedi);
+        $entityManager->persist($configPLHebdo);
+        $entityManager->flush();
+
+        $builder = new FixtureBuilder();
+        $builder->delete(Agent::class);
+        $agent = $builder->build(Agent::class, [
+            'login' => 'jdupont', 'nom' => 'Dupont', 'prenom' => 'Jean',
+            'mail' => 'jdupont@mail.fr', 'droits' => [4,21,99,100]
+        ]);
+
+        $this->logInAgent($agent, $agent->getACL());
+
+        // Get CSRFToken
+        $crawler = $this->client->request('GET', '/agent/add');
+        $extract_result = $crawler->filter('input#_token')->extract(array('value'));
+        $token = $extract_result[0];
+
+        $formData = [
+            '_token' => $token,
+            'nom' => 'Boivin',
+            'prenom' => 'Karel',
+            'login' => 'karel.boivin',
+            'droits' => array(100,99),
+            'mail' => 'kboivin@mail.fr',
+            'statut' => 'cbjncdk',
+            'categorie' => 'dadczz',
+            'service' => 'zedcscq',
+            'arrivee' => '',
+            'depart' => '',
+            'postes' => '[]',
+            'action' => 'add',
+            'actif' => 1,
+            'commentaires' => '',
+            'last_login' => '',
+            'heures_hebdo' => '',
+            'heures_travail' => '',
+            'sites' => [2, 4],
+            'temps' => [
+                0 => [0 => '09:00', 1 => '12:00', 2 => '13:00', 3 => '17:00'],
+                1 => [0 => '09:00', 1 => '12:00', 2 => '13:00', 3 => '17:00'],
+                2 => [0 => '09:00', 1 => '12:00', 2 => '13:00', 3 => '17:00'],
+                3 => [0 => '09:00', 1 => '12:00', 2 => '13:00', 3 => '17:00'],
+                4 => [0 => '09:00', 1 => '12:00', 2 => '13:00', 3 => '17:00'],
+            ],
+            'EDTSamedi' => [(new DateTimeImmutable('next monday'))->format('Y-m-d')],
+            'informations' => '',
+            'recup' => '',
+            'supprime' => '',
+            'mailsResponsables' => '',
+            'matricule' => '',
+            'code_ics' => '',
+            'url_ics' => '',
+            'check_ics' => '',
+            'check_hamac' => '',
+            'conges_credit' => '',
+            'conges_reliquat' => '',
+            'conges_anticipation' => '',
+            'comp_time' => '',
+            'conges_annuel' => '',
+            'managers' => '',
+            'managed' => '',
+        ];
+
+        $this->client->request('POST', '/agent', $formData);
+        $this->assertResponseStatusCodeSame(302);
+
+        $hours = [['09:00:00', '12:00:00', '13:00:00', '17:00:00'],['09:00:00', '12:00:00', '13:00:00', '17:00:00'],['09:00:00', '12:00:00', '13:00:00', '17:00:00'],['09:00:00', '12:00:00', '13:00:00', '17:00:00'],['09:00:00', '12:00:00', '13:00:00', '17:00:00']];
+
+        $info = $entityManager->getRepository(Agent::class)->findOneBy(array('nom' => 'Boivin'));
+        $id = $info->getId();
+
+        $this->assertEquals($hours, $info->getWorkingHours(), 'Working hours');
+
+        $saturdays = $entityManager->getRepository(SaturdayWorkingHours::class)->findOneBy(['perso_id' => $id, 'semaine' => new DateTimeImmutable('next monday')]);
+        $this->assertNotEmpty($saturdays, 'EDTSamedi not empty');
     }
 
 }
